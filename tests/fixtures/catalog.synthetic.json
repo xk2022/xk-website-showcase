@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "fixture-products",
+      "slug": "fixture-products",
+      "title": "合成案例 products",
+      "collection": "products",
+      "siteType": "APP",
+      "brand": "Synthetic",
+      "summary": "合成展示",
+      "audience": "測試訪客",
+      "problem": "模擬需求",
+      "value": "驗證資料契約",
+      "status": "planned",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [
+        {
+          "id": "m1",
+          "label": "M1",
+          "goal": "合成里程碑",
+          "scope": [
+            "測試"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "未發布"
+          ],
+          "publicSummary": "僅計畫",
+          "sourceReleaseRefs": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-clients",
+      "slug": "fixture-clients",
+      "title": "合成案例 clients",
+      "collection": "clients",
+      "siteType": "BRAND",
+      "brand": "Synthetic",
+      "summary": "合成展示",
+      "audience": "測試訪客",
+      "problem": "模擬需求",
+      "value": "驗證資料契約",
+      "status": "planned",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [
+        {
+          "id": "m1",
+          "label": "M1",
+          "goal": "合成里程碑",
+          "scope": [
+            "測試"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "未發布"
+          ],
+          "publicSummary": "僅計畫",
+          "sourceReleaseRefs": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-templates",
+      "slug": "fixture-templates",
+      "title": "合成案例 templates",
+      "collection": "templates",
+      "siteType": "LP",
+      "brand": "Synthetic",
+      "summary": "合成展示",
+      "audience": "測試訪客",
+      "problem": "模擬需求",
+      "value": "驗證資料契約",
+      "status": "planned",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [
+        {
+          "id": "m1",
+          "label": "M1",
+          "goal": "合成里程碑",
+          "scope": [
+            "測試"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "未發布"
+          ],
+          "publicSummary": "僅計畫",
+          "sourceReleaseRefs": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-labs",
+      "slug": "fixture-labs",
+      "title": "合成案例 labs",
+      "collection": "labs",
+      "siteType": "AI",
+      "brand": "Synthetic",
+      "summary": "合成展示",
+      "audience": "測試訪客",
+      "problem": "模擬需求",
+      "value": "驗證資料契約",
+      "status": "planned",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [
+        {
+          "id": "m1",
+          "label": "M1",
+          "goal": "合成里程碑",
+          "scope": [
+            "測試"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "未發布"
+          ],
+          "publicSummary": "僅計畫",
+          "sourceReleaseRefs": []
+        }
+      ]
+    }
+  ]
+}
