@@ -153,6 +153,8 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium
       - name: Build detached exact source commits without API credentials
         run: node scripts/build-showcases.mjs .release/resolved-sites.json
+      - name: Verify Showcase catalog pages on desktop and mobile
+        run: node scripts/test-catalog-pages.mjs dist
       - name: Run exact transport source browser suite against Hub output
         run: node scripts/test-transport.mjs .release/resolved-sites.json --install-browsers
       - name: Retain transport browser report

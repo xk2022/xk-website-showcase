@@ -43,10 +43,10 @@
     {
       "id": "fixture-clients",
       "slug": "fixture-clients",
-      "title": "合成案例 clients",
+      "title": "匿名案例",
       "collection": "clients",
       "siteType": "BRAND",
-      "brand": "Synthetic",
+      "brand": "匿名",
       "summary": "合成展示",
       "audience": "測試訪客",
       "problem": "模擬需求",
@@ -77,7 +77,28 @@
           "publicSummary": "僅計畫",
           "sourceReleaseRefs": []
         }
-      ]
+      ],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "合成方案",
+        "features": [
+          "合成功能"
+        ],
+        "architecture": "合成架構",
+        "decisions": [
+          "合成決策"
+        ],
+        "nextSteps": [
+          "待驗收"
+        ],
+        "limitations": [
+          "合成展示"
+        ],
+        "roles": [
+          "訪客"
+        ]
+      }
     },
     {
       "id": "fixture-templates",
