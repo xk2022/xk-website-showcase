@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { createPreviewServer } from './test-transport.mjs';
+import { collections, writeCatalogPages } from './catalog-pages.mjs';
+
+const fixture=JSON.parse(await readFile(new URL('../tests/fixtures/catalog.synthetic.json',import.meta.url),'utf8'));
+const tmp=await mkdtemp(join(tmpdir(),'sc003-fixture-'));
+let browser, live, synthetic;
+try {
+  const root=resolve(process.argv[2]||'dist');
+  live=await createPreviewServer(root);
+  const p=fixture.entries[0], m=p.milestones[0];
+  Object.assign(p,{status:'approved-demo',publishedDemoRef:p.slug,screenshot:{path:'/'+p.slug+'/_showcase-preview.jpg',alt:'合成截圖',source:p.slug,rights:'synthetic-fixture'}});
+  Object.assign(m,{status:'approved-demo',releaseDate:'2026-11-30',acceptanceSummary:'合成驗收',demoRefs:[p.slug],sourceReleaseRefs:[p.slug],screenshots:[p.screenshot]});
+  fixture.entries[3].status='archived';
+  const registry=[{slug:p.slug,indexable:false}];
+  await mkdir(join(tmp,p.slug));
+  await writeFile(join(tmp,p.slug,'index.html'),'<h1>合成 Demo</h1>');
+  await writeFile(join(tmp,p.slug,'_showcase-preview.jpg'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB1sAAAAASUVORK5CYII=','base64'));
+  await writeFile(join(tmp,'index.html'),'<h1>合成首頁</h1>');
+  await writeCatalogPages(tmp,fixture,registry,[],{fixture:true});
+  synthetic=await createPreviewServer(tmp);
+  browser=await chromium.launch();
+  for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:844}});
+    await page.route('**/*',r=>[live.url,synthetic.url].includes(new URL(r.request().url()).origin)?r.continue():r.abort());
+    const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+page.url());
+    await page.goto(live.url+'/');
+    for(const [key,label] of Object.entries(collections)){
+      await page.getByRole('navigation',{name:'展示目的'}).getByRole('link',{name:label,exact:true}).click();
+      assert(page.url().endsWith('/'+key+'/'));
+      await page.getByRole('heading',{name:label,exact:true}).waitFor();await fit();
+      const expected=JSON.parse(await readFile(new URL('../config/catalog.json',import.meta.url),'utf8')).entries.filter(x=>x.collection===key&&x.visibility==='public').length;
+      assert.equal(await page.locator('[data-case]').count(),expected);
+      await page.getByRole('link',{name:'返回展示中心'}).click();
+    }
+    await page.goto(synthetic.url+'/products/');
+    await page.getByLabel('網站種類').selectOption('BRAND');
+    await page.getByText('目前沒有符合條件的公開案例').waitFor();
+    await page.getByRole('button',{name:'清除篩選'}).click();
+    await page.getByLabel('品牌').selectOption('Synthetic');
+    await page.getByRole('link',{name:p.title}).focus();await page.keyboard.press('Enter');
+    await page.getByRole('heading',{name:p.title,exact:true}).waitFor();await fit();
+    assert.equal(await page.getByAltText('合成截圖').count(),2);
+    await page.getByAltText('合成截圖').first().scrollIntoViewIfNeeded();
+    assert(await page.getByAltText('合成截圖').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+    await page.getByText('最新已核准階段',{exact:false}).waitFor();
+    await page.getByRole('link',{name:'查看展示 Demo'}).first().click();await page.getByRole('heading',{name:'合成 Demo'}).waitFor();
+    await page.goto(synthetic.url+'/clients/fixture-clients/');
+    await page.getByRole('heading',{name:'匿名案例'}).waitFor();await fit();
+    assert.equal(await page.getByRole('link',{name:'查看展示 Demo'}).count(),0);
+    await page.goto(synthetic.url+'/labs/fixture-labs/');
+    await page.getByText('歷史封存',{exact:false}).waitFor();await fit();
+    await page.close();
+    console.log('SC-003 Chromium passed at '+width+'px');
+  }
+} finally {await browser?.close();await live?.close();await synthetic?.close();await rm(tmp,{recursive:true,force:true});}

@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { validateSites, validateExport, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
+import { collectionNav, writeCatalogPages } from './catalog-pages.mjs';
 import { capturePreview } from './capture-preview.mjs';
 import { materializeStaticArtifact } from './static-artifact.mjs';
 import { resolveSources, validateResolvedSources, sourceBuildEnvironment } from './release.mjs';
@@ -85,8 +86,10 @@ try {
     manifest.push({ slug: s.slug, repository: s.repository, sha: s.sha, ...(s.release ? { release: s.release } : {}), ...(s.staticArtifact ? { staticArtifact: { ...s.staticArtifact } } : {}) });
   }
   const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
+  await writeCatalogPages(staging, catalog, sites, manifest);
   const cards = renderGallery(sites);
-  await writeFile(join(staging, 'index.html'), template.replace('<!-- SHOWCASES -->', cards));
+  await writeFile(join(staging, 'index.html'), template.replace('<!-- COLLECTIONS -->', collectionNav()).replace('<!-- SHOWCASES -->', cards));
   await writeFile(join(staging, 'robots.txt'), buildRobots(sites));
   await writeFile(join(staging, '404.html'), renderNotFound(sites));
   await writeFile(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

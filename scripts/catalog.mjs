@@ -59,6 +59,16 @@ export function validateCatalog(catalog, registry, { fixture = false } = {}) {
     if ((demos.has(e.id) || demos.has(e.slug)) && e.id !== e.slug) fail(p,'existing case id/slug must match');
     const visible = e.visibility === 'public';
     const linked = visible && approved(e.status);
+    if (e.presentation) {
+      const v = e.presentation;
+      if (e.collection === 'clients' && v.clientConsent === 'not-applicable') fail(p,'client approval required');
+      if (e.collection !== 'clients' && (v.clientConsent !== 'not-applicable' || v.caseKind !== 'product')) fail(p,'non-client presentation policy');
+      if (v.caseKind === 'delivered' && (e.status !== 'released' || v.clientConsent !== 'approved' || !linked)) fail(p,'delivered claim requires approved release');
+      if (e.collection === 'clients' && v.caseKind === 'product') fail(p,'client case kind');
+    }
+    if (visible && e.collection === 'clients' && e.presentation?.clientConsent !== 'approved') {
+      if (linked || e.title !== '匿名案例' || e.brand !== '匿名') fail(p,'anonymous client must not identify brand or link demo');
+    }
     if (!linked && (e.publishedDemoRef !== null || e.screenshot !== null)) fail(p,'unapproved demo or screenshot');
     if (linked && e.publishedDemoRef === null) fail(p,'approved public entry needs demo');
     if (e.indexPolicy === 'index' && (!linked || demo(e.publishedDemoRef,p).indexable === false || demo(e.publishedDemoRef,p).status === 'proposal')) fail(p,'index policy exceeds approval');

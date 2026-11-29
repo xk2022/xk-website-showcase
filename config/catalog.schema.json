@@ -334,6 +334,121 @@
                     "maxLength": 80
                   },
                   "uniqueItems": true
+                },
+                "demoPresentation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "versionLabel",
+                    "roles",
+                    "limitations"
+                  ],
+                  "properties": {
+                    "versionLabel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1200
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1200
+                      }
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1200
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "presentation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "clientConsent",
+              "caseKind",
+              "solution",
+              "features",
+              "architecture",
+              "decisions",
+              "nextSteps",
+              "limitations",
+              "roles"
+            ],
+            "properties": {
+              "clientConsent": {
+                "type": "string",
+                "enum": [
+                  "anonymous",
+                  "approved",
+                  "not-applicable"
+                ]
+              },
+              "caseKind": {
+                "type": "string",
+                "enum": [
+                  "proposal",
+                  "delivered",
+                  "product"
+                ]
+              },
+              "solution": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "architecture": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "decisions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "nextSteps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
+                }
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200
                 }
               }
             }
