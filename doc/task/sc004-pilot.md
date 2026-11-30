@@ -21,7 +21,7 @@
 
 ## 剩餘（SC-004 尚未完成）
 
-1. 確認來源配對 SHA 與 M1 實際雙端驗收、四 SKU/缺貨/圖片/尺寸、桌機手機資料；若需來源功能調整，交由各來源 Repo 任務處理。
+1. 已於 SC-004B 完成來源配對驗收及修正，見 [配對驗收與候選發布紀錄](sc004b-m1-pair.md)。
 2. 實作 SC-007 不可變發布版本契約、配對審核與 latest 指標，取得核准供公開的雙 role artifact。
 3. 按既有 Hub release gate、完整 CI、live 驗證及 latest promotion，才將 M1 標記完成；M2/M3 維持規劃。
 回復本 PR 不改既有 registry 或 Demo 路由。
