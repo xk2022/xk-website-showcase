@@ -34,8 +34,8 @@
           "既有獨立展示不等同階段驗收"
         ],
         "nextSteps": [
-          "保留 M1 r1 固定歷史版本",
-          "接續 M2、M3 來源驗收與各自固定展示"
+          "保留 M1 r1 固定歷史版本與 Latest",
+          "M2、M3 Showcase 展示暫緩，待另行核准恢復"
         ],
         "limitations": [
           "公開展示使用合成資料，沒有真實金流、訂單、出貨或通知",
@@ -98,7 +98,7 @@
             "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
             "展示只使用合成資料，不連正式服務"
           ],
-          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "publicSummary": "Showcase 階段展示暫緩；保留目標與驗收規格，非已驗收成果。",
           "sourceReleaseRefs": [],
           "demoPresentation": {
             "versionLabel": "待核准",
@@ -130,7 +130,7 @@
             "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
             "展示只使用合成資料，不連正式服務"
           ],
-          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "publicSummary": "Showcase 階段展示暫緩；保留目標與驗收規格，非已驗收成果。",
           "sourceReleaseRefs": [],
           "demoPresentation": {
             "versionLabel": "待核准",
@@ -144,6 +144,828 @@
           }
         }
       ]
+    },
+    {
+      "id": "carpentry",
+      "slug": "carpentry",
+      "title": "職人接案 LP Template",
+      "collection": "templates",
+      "siteType": "LP",
+      "brand": "XK LP Template",
+      "summary": "切換木工、水電、油漆、防水、冷氣與泥作六種接案樣式；AI 情境示意與本頁需求摘要，LINE 尚未開放。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "切換木工、水電、油漆、防水、冷氣與泥作六種接案樣式；AI 情境示意與本頁需求摘要，LINE 尚未開放。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "carpentry",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "切換木工、水電、油漆、防水、冷氣與泥作六種接案樣式；AI 情境示意與本頁需求摘要，LINE 尚未開放。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "honest",
+      "slug": "honest",
+      "title": "宏能興業",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "宏能興業",
+      "summary": "依加工用途選樣，整理尺寸、用量與詢價需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "依加工用途選樣，整理尺寸、用量與詢價需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "依加工用途選樣，整理尺寸、用量與詢價需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "march-tangbao",
+      "slug": "march-tangbao",
+      "title": "三月手工湯包",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "三月手工湯包",
+      "summary": "可切換墨綠與印章紅配色，查看菜單、導航到店或透過 LINE 預留滷味。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "可切換墨綠與印章紅配色，查看菜單、導航到店或透過 LINE 預留滷味。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "可切換墨綠與印章紅配色，查看菜單、導航到店或透過 LINE 預留滷味。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "hongjia-birdnest",
+      "slug": "hongjia-birdnest",
+      "title": "宏家燕窩",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "宏家燕窩",
+      "summary": "依送禮情境整理個人與企業贈禮需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "依送禮情境整理個人與企業贈禮需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "依送禮情境整理個人與企業贈禮需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "yupinyuan-bento",
+      "slug": "yupinyuan-bento",
+      "title": "御品園港式燒臘",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "御品園港式燒臘",
+      "summary": "展示餐點、團體訂餐需求及門市外送入口。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "展示餐點、團體訂餐需求及門市外送入口。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "展示餐點、團體訂餐需求及門市外送入口。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "hongjia-brand",
+      "slug": "hongjia-brand",
+      "title": "宏家燕窩 Brand",
+      "collection": "clients",
+      "siteType": "BRAND",
+      "brand": "宏家燕窩",
+      "summary": "透過品牌故事、產品與送禮內容建立品牌認知。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "透過品牌故事、產品與送禮內容建立品牌認知。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "透過品牌故事、產品與送禮內容建立品牌認知。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "yuan-guang-pcb",
+      "slug": "yuan-guang-pcb",
+      "title": "元廣科技｜概念提案",
+      "collection": "clients",
+      "siteType": "BRAND",
+      "brand": "元廣科技",
+      "summary": "呈現企業形象及 PCB 服務概念提案。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "呈現企業形象及 PCB 服務概念提案。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "呈現企業形象及 PCB 服務概念提案。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "consulting-chengce",
+      "slug": "consulting-chengce",
+      "title": "澄策企業顧問工作室",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "澄策企業顧問",
+      "summary": "介紹專業服務，整理初步顧問諮詢需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "介紹專業服務，整理初步顧問諮詢需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "介紹專業服務，整理初步顧問諮詢需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "qiangang-windows",
+      "slug": "qiangang-windows",
+      "title": "萬花筒塑鋼門窗",
+      "collection": "templates",
+      "siteType": "LP",
+      "brand": "萬花筒塑鋼門窗",
+      "summary": "以虛構品牌比較窗型，模擬住宅換窗、展間看樣與工程詢價。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "以虛構品牌比較窗型，模擬住宅換窗、展間看樣與工程詢價。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "qiangang-windows",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "以虛構品牌比較窗型，模擬住宅換窗、展間看樣與工程詢價。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "truck-transport",
+      "slug": "truck-transport",
+      "title": "萬花筒運輸",
+      "collection": "templates",
+      "siteType": "CORP",
+      "brand": "萬花筒運輸",
+      "summary": "協助工廠與倉管窗口了解固定配送流程，預覽出貨需求摘要。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "協助工廠與倉管窗口了解固定配送流程，預覽出貨需求摘要。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "truck-transport",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "協助工廠與倉管窗口了解固定配送流程，預覽出貨需求摘要。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "longtong-logistics",
+      "slug": "longtong-logistics",
+      "title": "隆通物流實業社",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "隆通物流",
+      "summary": "整理理貨包裝、批次數量與作業需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "整理理貨包裝、批次數量與作業需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "整理理貨包裝、批次數量與作業需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "guanghai-software",
+      "slug": "guanghai-software",
+      "title": "廣海軟體有限公司",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "廣海軟體",
+      "summary": "彙整使用人數、工具及資料交接需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "彙整使用人數、工具及資料交接需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "彙整使用人數、工具及資料交接需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "taiyang-logistics",
+      "slug": "taiyang-logistics",
+      "title": "太陽國際物流",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "太陽國際物流",
+      "summary": "整理起訖地、櫃型及貨櫃陸運詢價需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "整理起訖地、櫃型及貨櫃陸運詢價需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "整理起訖地、櫃型及貨櫃陸運詢價需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "qingyun-packaging",
+      "slug": "qingyun-packaging",
+      "title": "青雲商店",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "青雲商店",
+      "summary": "彙整貨物、數量、日期及現場捆包需求。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "彙整貨物、數量、日期及現場捆包需求。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "彙整貨物、數量、日期及現場捆包需求。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "esan-interior",
+      "slug": "esan-interior",
+      "title": "一森室內設計",
+      "collection": "clients",
+      "siteType": "LP",
+      "brand": "一森室內設計",
+      "summary": "展示住宅設計概念並引導設計諮詢。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "展示住宅設計概念並引導設計諮詢。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "展示住宅設計概念並引導設計諮詢。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "rotaract",
+      "slug": "rotaract",
+      "title": "扶青萬花筒 v2.0",
+      "collection": "products",
+      "siteType": "APP",
+      "brand": "扶青萬花筒",
+      "summary": "以合成身份體驗社籍、社／地區幹部任命與年度交接，查閱架構及服務履歷；分頁記憶體可重置，不連線正式後端。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "以合成身份體驗社籍、社／地區幹部任命與年度交接，查閱架構及服務履歷；分頁記憶體可重置，不連線正式後端。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "rotaract",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "以合成身份體驗社籍、社／地區幹部任命與年度交接，查閱架構及服務履歷；分頁記憶體可重置，不連線正式後端。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "little-me-inventory",
+      "slug": "little-me-inventory",
+      "title": "Little Me 商品與庫存",
+      "collection": "clients",
+      "siteType": "APP",
+      "brand": "Little Me",
+      "summary": "展示公開穿搭入口與服飾營運系統的前端概念。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "展示公開穿搭入口與服飾營運系統的前端概念。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [
+        "xk-shop"
+      ],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "展示公開穿搭入口與服飾營運系統的前端概念。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "little-me-owner-demo",
+      "slug": "little-me-owner-demo",
+      "title": "Little Me 店主後台 Demo",
+      "collection": "clients",
+      "siteType": "APP",
+      "brand": "Little Me",
+      "summary": "店務總覽、商品與穿搭、IG 手動接單、庫存盤點、預購到貨分配與模擬出貨；範例資料儲存在此瀏覽器。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "店務總覽、商品與穿搭、IG 手動接單、庫存盤點、預購到貨分配與模擬出貨；範例資料儲存在此瀏覽器。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [
+        "xk-shop"
+      ],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "店務總覽、商品與穿搭、IG 手動接單、庫存盤點、預購到貨分配與模擬出貨；範例資料儲存在此瀏覽器。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "shengfengyang",
+      "slug": "shengfengyang",
+      "title": "昇豐陽食品｜品牌官網提案",
+      "collection": "clients",
+      "siteType": "BRAND",
+      "brand": "昇豐陽食品",
+      "summary": "展示品牌故事、六大商品系列與送禮情境提案；現行通路資料待核實。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "展示品牌故事、六大商品系列與送禮情境提案；現行通路資料待核實。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "展示品牌故事、六大商品系列與送禮情境提案；現行通路資料待核實。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "logistics",
+      "slug": "logistics",
+      "title": "XK Logistics｜貨運物流管理平台",
+      "collection": "products",
+      "siteType": "APP",
+      "brand": "XK Logistics",
+      "summary": "切換管理員、調度員與司機，操作訂單至結案的合成協作流程；分頁記憶體可重置，不連線後端。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "切換管理員、調度員與司機，操作訂單至結案的合成協作流程；分頁記憶體可重置，不連線後端。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "logistics",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "切換管理員、調度員與司機，操作訂單至結案的合成協作流程；分頁記憶體可重置，不連線後端。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "apparel-store",
+      "slug": "apparel-store",
+      "title": "衣序 SELECT｜服飾商城",
+      "collection": "labs",
+      "siteType": "SHOP",
+      "brand": "衣序 SELECT",
+      "summary": "展示服飾商城商品瀏覽與購物流程設計；不收款、不接正式服務。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "展示服飾商城商品瀏覽與購物流程設計；不收款、不接正式服務。",
+      "status": "approved-demo",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": "apparel-store",
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "展示服飾商城商品瀏覽與購物流程設計；不收款、不接正式服務。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "rui-cafe",
+      "slug": "rui-cafe",
+      "title": "蕋咖啡 Rui Café｜品牌網站提案",
+      "collection": "clients",
+      "siteType": "BRAND",
+      "brand": "蕋咖啡 Rui Café",
+      "summary": "以南崁老宅與咖啡日常呈現品牌概念，提供歷史菜單參考、蛋糕社群詢問與到店入口。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "以南崁老宅與咖啡日常呈現品牌概念，提供歷史菜單參考、蛋糕社群詢問與到店入口。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "以南崁老宅與咖啡日常呈現品牌概念，提供歷史菜單參考、蛋糕社群詢問與到店入口。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
+    },
+    {
+      "id": "little-me-shop",
+      "slug": "little-me-shop",
+      "title": "Little Me｜小個子衣櫥",
+      "collection": "clients",
+      "siteType": "SHOP",
+      "brand": "Little Me",
+      "summary": "逛新品、看試穿與尺寸表，選色選碼後體驗購物袋與模擬結帳。",
+      "audience": "評估相關展示方案的訪客",
+      "problem": "需要了解網站或營運流程的展示能力",
+      "value": "逛新品、看試穿與尺寸表，選色選碼後體驗購物袋與模擬結帳。",
+      "status": "planned",
+      "visibility": "draft",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [
+        "xk-shop"
+      ],
+      "milestones": [],
+      "presentation": {
+        "clientConsent": "anonymous",
+        "caseKind": "proposal",
+        "solution": "逛新品、看試穿與尺寸表，選色選碼後體驗購物袋與模擬結帳。",
+        "features": [],
+        "architecture": "沿用既有固定來源及展示發布設定。",
+        "decisions": [
+          "保留既有 Demo 路徑"
+        ],
+        "nextSteps": [
+          "確認客戶公開授權及素材權利"
+        ],
+        "limitations": [
+          "不代表正式營運或客戶交付。"
+        ],
+        "roles": []
+      }
     }
   ]
 }
