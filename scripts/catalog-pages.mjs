@@ -59,7 +59,7 @@ export function renderCatalog(catalog,registry,manifest=[],options={}){
     for(const m of visible){
       const releases=approvedStage(stageLedger,m.id);
       const path=route(x)+m.id+'/';
-      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+(m.id==='m1'?m1Exhibit:'')+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'</section>'+(releases.length?releases.map(versionLinks).join(''):'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p>')));
+      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+(m.id==='m1'?m1Exhibit:'')+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'</section>'+(releases.length?releases.map(versionLinks).join(''):m.id==='m1'?'':'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p>')));
     }
     const latest=route(x)+'latest/';
     pages.set(latest.slice(1)+'index.html',page('XK SHOP｜最新核准版本',latest,back+'<h1>最新核准版本</h1>'+(latestStage(stageLedger)?versionLinks(latestStage(stageLedger)):'<p>待發布：尚無通過雙端驗收與版本發布核准的里程碑。</p><p>既有獨立展示不代表階段驗收完成。</p>')));

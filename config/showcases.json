@@ -321,14 +321,14 @@
     "category": "APP 店主後台互動展示",
     "brand": "Little Me",
     "purpose": "店務總覽、商品與穿搭、IG 手動接單、庫存盤點、預購到貨分配與模擬出貨；範例資料儲存在此瀏覽器。",
-    "repository": "xk2022/xk-app-little-me-inventory",
-    "ref": "53385dc0bff1753b29a664a246e4f8a486daec73",
+    "repository": "xk2022/xk-app-little-me",
+    "ref": "00b33e7ffd36cc366495635488e5f0efd3d4db49",
     "framework": "interactive",
     "indexable": false,
     "staticArtifact": {
-      "url": "https://github.com/xk2022/xk-website-showcase/releases/download/little-me-owner-demo-53385dc-v1/little-me-owner-demo-static.zip",
-      "sha256": "800ae01edb59706f9538ac07de86b4770494d821c1ddfe1759de474f9db0271d",
-      "sourceSha": "53385dc0bff1753b29a664a246e4f8a486daec73"
+      "url": "https://github.com/xk2022/xk-website-showcase/releases/download/little-me-owner-demo-00b33e7-v1/little-me-owner-demo-static.zip",
+      "sha256": "d387714eef31ff22566ccc91d1a2c4b7007c344a8e29f79c41054b0c68489f17",
+      "sourceSha": "00b33e7ffd36cc366495635488e5f0efd3d4db49"
     }
   },
   {
@@ -411,7 +411,7 @@
     "name": "Little Me｜小個子衣櫥",
     "category": "服飾商城前端測試版",
     "repository": "xk2022/xk-shop-little-me",
-    "ref": "b9a3a9f9e5d286b1d2b9c4387152424caca8aad2",
+    "ref": "94d8e925b4ece72e21fe6185f424916da2f2c257",
     "framework": "next",
     "indexable": false,
     "brand": "Little Me",
