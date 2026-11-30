@@ -47,7 +47,9 @@ try {
         await frame.getByRole('button',{name:'灰杏'}).click();
         assert(await frame.getByRole('button',{name:'M · 售完'}).isDisabled());
         await page.getByRole('button',{name:'店主後台',exact:true}).click();
-        await frame.getByRole('heading',{name:'今天，也一起好好經營。'}).waitFor();
+        await frame.getByRole('button',{name:'新增商品',exact:true}).first().click();
+        await frame.getByRole('dialog',{name:'建立一件新商品'}).waitFor();
+        await frame.getByLabel('款名 *',{exact:true}).fill('M1 示範');
         assert.equal(new URL(await page.getByRole('link',{name:'另開後台'}).getAttribute('href'),live.url).pathname,'/little-me-owner-demo/');
         await fit();
       }
