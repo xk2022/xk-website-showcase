@@ -16,13 +16,14 @@ export function validateSites(sites) {
     // Hub release registration; never accept an arbitrary interactive archive.
     const reviewedRotaract = site.slug === 'rotaract' && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/rotaract-${site.ref.slice(0,7)}-v1/rotaract-static.zip`;
     const ownerDemo = site.slug === 'little-me-owner-demo' && site.repository === 'xk2022/xk-app-little-me-inventory' && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/little-me-owner-demo-${site.ref.slice(0,7)}-v1/little-me-owner-demo-static.zip`;
+    const stageDemo = /^xk-shop-m[123]-r[1-9][0-9]*-admin$/.test(site.slug) && site.repository==='xk2022/xk-app-little-me' && site.indexable===false && site.listed===false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha===site.ref && site.staticArtifact?.url===`https://github.com/xk2022/xk-website-showcase/releases/download/${site.slug}/${site.slug}-static.zip`;
     const logisticsDemo = site.slug === 'logistics' && site.repository === 'xk2022/xk-app-logistics'
       && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref)
       && site.env?.VITE_SHOWCASE_DEMO === 'true' && site.staticArtifact === undefined
       && site.releaseGate?.workflow === '.github/workflows/ci.yml'
       && site.releaseGate?.job === 'Frontend quality'
       && Object.keys(site.releaseGate).sort().join(',') === 'job,workflow';
-    if (site.framework === 'interactive' && !ownerDemo && !logisticsDemo && (site.slug !== 'rotaract' || site.repository !== 'xk2022/xk-app-rotaract' || site.indexable !== false || site.env?.VITE_SHOWCASE_DEMO !== 'true' || (!site.releaseGate && !preservedInteractive && !reviewedRotaract) || !/^[a-f\d]{40}$/i.test(site.ref))) throw new Error('Interactive preview requires an approved pinned demo');
+    if (site.framework === 'interactive' && !ownerDemo && !logisticsDemo && !stageDemo && (site.slug !== 'rotaract' || site.repository !== 'xk2022/xk-app-rotaract' || site.indexable !== false || site.env?.VITE_SHOWCASE_DEMO !== 'true' || (!site.releaseGate && !preservedInteractive && !reviewedRotaract) || !/^[a-f\d]{40}$/i.test(site.ref))) throw new Error('Interactive preview requires an approved pinned demo');
     for (const option of ['indexable', 'listed']) {
       if (site[option] !== undefined && typeof site[option] !== 'boolean') throw new Error(`Invalid ${option}: ${site.slug}`);
     }
@@ -152,6 +153,21 @@ export async function validateExport(directory, site) {
             if (!resource || !resource.startsWith('/logistics/')) throw new Error('Logistics demo resources must stay under /logistics/');
             await validateLocalReferences(`<img src="${escape(resource)}">`, directory, site.slug);
           }
+        }
+      }
+    }
+    if (/^xk-shop-m[123]-r[1-9][0-9]*-(shop|admin)$/.test(site.slug)) {
+      const policies = [...content.matchAll(/<meta\b[^>]*>/gi)].map(m=>attributes(m[0])).filter(m=>m['http-equiv']?.toLowerCase()==='content-security-policy');
+      const clauses = policies[0]?.content?.split(';').map(x=>x.trim())||[];
+      if(policies.length!==1||new Set(clauses.filter(Boolean).map(x=>x.split(/\s+/)[0])).size!==clauses.filter(Boolean).length||!["default-src 'self'","connect-src 'none'","form-action 'none'","object-src 'none'","base-uri 'none'"].every(x=>clauses.includes(x)))throw new Error('Stage demo missing required offline CSP: '+site.slug);
+      for(const [tag] of content.matchAll(/<(?:script|link|img|source|video|audio|iframe|object|embed|input)\b[^>]*>/gi)){
+        const values=attributes(tag);
+        if(/<link\b/i.test(tag)&&['canonical','alternate'].includes(values.rel?.toLowerCase()))continue;
+        if(/<(?:iframe|object|embed)\b/i.test(tag)||['preconnect','dns-prefetch'].includes(values.rel?.toLowerCase()))throw new Error('Stage demo disallows embedded or external connection hints');
+        for(const match of tag.matchAll(/\b(src|href|poster|data|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){
+          const value=match[2]??match[3]??match[4];
+          const refs=match[1].toLowerCase()==='srcset'?value.split(',').map(x=>x.trim().split(/\s+/)[0]):[value];
+          for(const ref of refs)if(!ref.startsWith('/'+site.slug+'/'))throw new Error('Stage demo asset outside case path');
         }
       }
     }
