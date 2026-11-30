@@ -82,7 +82,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  for(const r of ledger.releases){
   const shop=r.roles[0];
   const evidence=await verifyRelease({slug:shop.slug,repository:shop.repository,ref:shop.sourceSha,releaseGate:{workflow:'.github/workflows/check.yml',job:'storefront'}},shop.sourceSha,githubRequest);
-  if(evidence.run_id!==shop.sourceRunId)fail('storefront source gate evidence differs from approved record');
+  if(evidence.run_id!==shop.sourceRunId){
+   // A later successful push on the same SHA must not rewrite immutable historical evidence.
+   const prefix='repos/'+shop.repository+'/actions/runs/'+shop.sourceRunId;
+   const recorded=await githubRequest(prefix);
+   if(recorded.id!==shop.sourceRunId||recorded.head_sha!==shop.sourceSha||recorded.path!=='.github/workflows/check.yml'||recorded.event!=='push'||recorded.status!=='completed'||recorded.conclusion!=='success')fail('recorded storefront source gate evidence is invalid');
+   const jobs=await githubRequest(prefix+'/attempts/'+recorded.run_attempt+'/jobs?per_page=100');
+   if(jobs.total_count>100||!jobs.jobs?.some(j=>j.name==='storefront'&&j.head_sha===shop.sourceSha&&j.run_id===shop.sourceRunId&&j.conclusion==='success'))fail('recorded storefront source job is invalid');
+  }
  }
  await verifyPromotionEvidence(ledger,previous);
  console.log('Stage ledger baseline and promotion evidence verified');
