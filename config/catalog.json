@@ -34,8 +34,8 @@
           "既有獨立展示不等同階段驗收"
         ],
         "nextSteps": [
-          "確認 M1 兩端配對版本與驗收證據",
-          "建立不可變公開版本並通過 Hub 回歸",
+          "完成 SC-007 不可變版本、latest 與 rollback 實作",
+          "建立 M1 顧客端與店主端固定合成 Demo、通過 Hub 與公開驗收",
           "再推進 M2、M3"
         ],
         "limitations": [
@@ -64,10 +64,10 @@
           "demoRefs": [],
           "screenshots": [],
           "limitations": [
-            "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
-            "展示只使用合成資料，不連正式服務"
+            "來源配對驗收已通過；尚未完成固定公開 artifact 與線上驗收，不提供階段 Demo 連結",
+            "只使用合成測試資料，不連正式服務"
           ],
-          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "publicSummary": "來源配對驗收已通過：在隔離測試環境完成商品建立、四 SKU、缺貨檢查、試穿與尺寸表，以及雙角色桌面／手機確認。固定公開 Demo 仍待核准，並非正式上線。",
           "sourceReleaseRefs": [],
           "demoPresentation": {
             "versionLabel": "待核准",
