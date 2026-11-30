@@ -37,6 +37,8 @@ try {
       assert.equal(await page.locator('[data-case]').count(),expected);
       await page.getByRole('link',{name:'返回展示中心'}).click();
     }
+    const stageLedger=JSON.parse(await readFile(new URL('../config/stage-releases.json',import.meta.url),'utf8'));
+    const approved=stageLedger.releases.filter(r=>r.milestone==='m1'&&r.status==='approved').sort((a,b)=>b.revision-a.revision)[0];
     await page.goto(live.url+'/products/xk-shop/');
     for(const stage of ['m1','m2','m3','latest']){
       await page.locator('a[href="/products/xk-shop/'+stage+'/"]').click();
@@ -50,7 +52,7 @@ try {
         await frame.getByRole('button',{name:'新增商品',exact:true}).first().click();
         await frame.getByRole('dialog',{name:'建立一件新商品'}).waitFor();
         await frame.getByLabel('款名 *',{exact:true}).fill('M1 示範');
-        assert.equal(new URL(await page.getByRole('link',{name:'另開後台'}).getAttribute('href'),live.url).pathname,'/little-me-owner-demo/');
+        assert.equal(new URL(await page.getByRole('link',{name:'另開後台'}).getAttribute('href'),live.url).pathname,approved?'/'+approved.roles[1].slug+'/':'/little-me-owner-demo/');
         await fit();
       }
       await fit();assert(!await page.getByRole('link',{name:'查看展示 Demo'}).count());

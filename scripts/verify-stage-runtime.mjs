@@ -35,6 +35,19 @@ try{
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert((await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).includes("connect-src 'none'"));
    await page.reload({waitUntil:'networkidle'});await page.locator('h1').first().waitFor();
+   if(r.milestone==='m1'&&r.revision===1){
+    if(role.role==='shop'){
+     await page.locator('#collection').getByRole('link').first().click();
+     await page.getByRole('heading',{name:'尺寸表'}).waitFor();
+     await page.getByRole('button',{name:'灰杏'}).click();
+     assert(await page.getByRole('button',{name:'M · 售完'}).isDisabled());
+    }else{
+     await page.goto(base+prefix+'?view=products',{waitUntil:'networkidle'});
+     await page.getByRole('button',{name:'新增商品',exact:true}).first().click();
+     await page.getByRole('dialog',{name:'建立一件新商品'}).waitFor();
+     await page.getByLabel('款名 *',{exact:true}).fill('M1 合成驗收');
+    }
+   }
    assert.deepEqual(denied,[]);assert.deepEqual(errors,[]);
    await context.close();
    console.log('Stage offline browser smoke: '+role.slug+' '+width);
