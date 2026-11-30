@@ -1,0 +1,65 @@
+/* Shared Showcase catalog navigation; independent of source demo CSS. */
+:root {
+  color-scheme: dark;
+  --showcase-bg: #101827;
+  --showcase-surface: #1e293b;
+  --showcase-border: #334155;
+  --showcase-text: #edf3ff;
+  --showcase-muted: #b4c4d8;
+  --showcase-accent: #b7dbff;
+  --showcase-gold: #c5a46d;
+}
+.collection-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+}
+.collection-nav a {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid #547394;
+  border-radius: 8px;
+  background: #23354a;
+  color: var(--showcase-text);
+  text-decoration: none;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.collection-nav a:hover {
+  border-color: #93c5fd;
+  background: #30465e;
+}
+.collection-nav a:focus-visible,
+.return-nav a:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+.return-nav {
+  margin: 0 0 12px;
+}
+.return-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--showcase-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .collection-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .return-nav { margin-bottom: 10px; }
+}

@@ -156,11 +156,20 @@ jobs:
           name: resolved-sources
           path: .release
       - name: Install screenshot browser
-        run: npm ci && npx playwright install --with-deps chromium
+        run: npm ci && npx playwright install --with-deps chromium webkit
       - name: Build detached exact source commits without API credentials
         run: node scripts/build-showcases.mjs .release/resolved-sites.json
       - name: Verify Showcase catalog pages on desktop and mobile
         run: node scripts/test-catalog-pages.mjs dist
+      - name: Verify responsive catalog layout in Chromium and WebKit
+        run: node scripts/test-catalog-layout.mjs dist
+      - name: Retain catalog layout screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: catalog-layout-screenshots
+          path: .release/catalog-layout/
+          retention-days: 14
       - name: Verify stage role output offline
         run: node scripts/verify-stage-runtime.mjs dist
       - name: Run exact transport source browser suite against Hub output
