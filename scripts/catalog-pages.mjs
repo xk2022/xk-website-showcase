@@ -20,6 +20,7 @@ const style=sharedStyle+'\n'+await readFile(new URL('../src/catalog.css',import.
 function page(title,path,body,index=false){
   return '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+'｜XK SYSTEM Showcase</title><meta name="robots" content="'+(index?'index,follow':'noindex,nofollow')+'"><link rel="canonical" href="'+origin+e(path)+'"><style>'+style+'</style></head><body><main><nav class="return-nav" aria-label="返回導航"><a href="/">返回展示中心</a></nav>'+collectionNav()+body+'</main><footer><a href="https://www.xplorekaleidoscope.com/">返回官方網站／洽詢服務</a></footer></body></html>';
 }
+const m1Exhibit=await readFile(new URL('../src/little-me-m1.html',import.meta.url),'utf8');
 const filterScript = '<script>(()=>{const t=document.querySelector("#site-type"),b=document.querySelector("#brand-filter"),rows=[...document.querySelectorAll("[data-case]")],empty=document.querySelector("#empty-filter");function apply(update){let n=0;for(const r of rows){r.hidden=!!((t.value&&r.dataset.type!==t.value)||(b.value&&r.dataset.brand!==b.value));if(!r.hidden)n++}empty.hidden=n>0;document.querySelector("#result-count").textContent=n+" 件";if(update){const u=new URL(location.href);for(const [k,v] of [["type",t.value],["brand",b.value]]){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,"",u)}}const q=new URLSearchParams(location.search);for(const [el,k] of [[t,"type"],[b,"brand"]]){const v=q.get(k);if([...el.options].some(o=>o.value===v))el.value=v}t.addEventListener("change",()=>apply(true));b.addEventListener("change",()=>apply(true));document.querySelector("#reset-filter").addEventListener("click",()=>{t.value="";b.value="";apply(true)});apply(false)})()</script>';
 function listing(key,entries,eligible){
   const option=(value,label=value)=>'<option value="'+e(value)+'">'+e(label)+'</option>';
@@ -58,7 +59,7 @@ export function renderCatalog(catalog,registry,manifest=[],options={}){
     for(const m of visible){
       const releases=approvedStage(stageLedger,m.id);
       const path=route(x)+m.id+'/';
-      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'</section>'+(releases.length?releases.map(versionLinks).join(''):'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p>')));
+      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+(m.id==='m1'?m1Exhibit:'')+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'</section>'+(releases.length?releases.map(versionLinks).join(''):'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p>')));
     }
     const latest=route(x)+'latest/';
     pages.set(latest.slice(1)+'index.html',page('XK SHOP｜最新核准版本',latest,back+'<h1>最新核准版本</h1>'+(latestStage(stageLedger)?versionLinks(latestStage(stageLedger)):'<p>待發布：尚無通過雙端驗收與版本發布核准的里程碑。</p><p>既有獨立展示不代表階段驗收完成。</p>')));
