@@ -1,4 +1,150 @@
 {
   "schemaVersion": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "xk-shop",
+      "slug": "xk-shop",
+      "title": "XK SHOP｜品牌電商營運平台",
+      "collection": "products",
+      "siteType": "SHOP",
+      "brand": "XK SHOP",
+      "summary": "自主產品規劃：將顧客商城與店主營運後台串成可逐步驗收的電商流程。",
+      "audience": "經營線上服飾品牌的店主與顧客",
+      "problem": "商品、規格、庫存與訂單資料分散，店主需反覆確認可售狀態與出貨流程。",
+      "value": "以階段性驗收建立商品上架、購物與訂單、履約營運能力。",
+      "status": "in-development",
+      "visibility": "public",
+      "indexPolicy": "noindex",
+      "screenshot": null,
+      "publishedDemoRef": null,
+      "relatedIds": [],
+      "presentation": {
+        "clientConsent": "not-applicable",
+        "caseKind": "product",
+        "solution": "商城與管理端分工，以共享商品、SKU、庫存及訂單契約整合。",
+        "features": [
+          "商品與 SKU 管理",
+          "庫存及試穿資訊",
+          "模擬購物與訂單",
+          "模擬付款及出貨"
+        ],
+        "architecture": "顧客端與店主端獨立前端；目標後端整合透過 API 與資料庫驗證，公開展示只使用合成資料。",
+        "decisions": [
+          "先完成雙端 M1 上架旅程，再驗收 M2 與 M3",
+          "既有獨立展示不等同階段驗收"
+        ],
+        "nextSteps": [
+          "確認 M1 兩端配對版本與驗收證據",
+          "建立不可變公開版本並通過 Hub 回歸",
+          "再推進 M2、M3"
+        ],
+        "limitations": [
+          "目前未核准任何階段版本；沒有真實金流、真實訂單、出貨或通知",
+          "獨立離線展示不表示跨站同步"
+        ],
+        "roles": [
+          "顧客",
+          "店主"
+        ]
+      },
+      "milestones": [
+        {
+          "id": "m1",
+          "label": "M1｜商品上架",
+          "goal": "讓店主建立商品，顧客可從手機查看規格與可售狀態。",
+          "scope": [
+            "建立一款衣服、照片與尺寸表",
+            "兩色各 S／M 共四個 SKU 並入庫",
+            "顧客檢視試穿資訊及四個規格、缺貨不可選"
+          ],
+          "acceptanceSummary": null,
+          "status": "in-development",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
+            "展示只使用合成資料，不連正式服務"
+          ],
+          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "sourceReleaseRefs": [],
+          "demoPresentation": {
+            "versionLabel": "待核准",
+            "roles": [
+              "顧客",
+              "店主"
+            ],
+            "limitations": [
+              "不得宣稱跨站即時同步"
+            ]
+          }
+        },
+        {
+          "id": "m2",
+          "label": "M2｜購物與訂單",
+          "goal": "讓顧客完成模擬購物及店主查詢訂單。",
+          "scope": [
+            "選色選碼、購物袋與模擬結帳",
+            "SKU 與數量驗證、訂單與保留庫存一致",
+            "未付款與取消狀態明確"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
+            "展示只使用合成資料，不連正式服務"
+          ],
+          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "sourceReleaseRefs": [],
+          "demoPresentation": {
+            "versionLabel": "待核准",
+            "roles": [
+              "顧客",
+              "店主"
+            ],
+            "limitations": [
+              "不得宣稱跨站即時同步"
+            ]
+          }
+        },
+        {
+          "id": "m3",
+          "label": "M3｜電商營運",
+          "goal": "讓店主完成模擬履約流程，顧客查詢訂單狀態。",
+          "scope": [
+            "模擬付款確認、揀貨、出貨",
+            "顧客查詢訂單狀態",
+            "狀態轉換及庫存一致性"
+          ],
+          "acceptanceSummary": null,
+          "status": "planned",
+          "visibility": "public",
+          "releaseDate": null,
+          "demoRefs": [],
+          "screenshots": [],
+          "limitations": [
+            "尚未完成雙角色固定版本及公開驗收；不提供階段 Demo 連結",
+            "展示只使用合成資料，不連正式服務"
+          ],
+          "publicSummary": "階段目標與驗收規格；非已驗收成果。",
+          "sourceReleaseRefs": [],
+          "demoPresentation": {
+            "versionLabel": "待核准",
+            "roles": [
+              "顧客",
+              "店主"
+            ],
+            "limitations": [
+              "不得宣稱跨站即時同步"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }
