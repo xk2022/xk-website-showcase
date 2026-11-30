@@ -1,0 +1,23 @@
+name: Publish reviewed M1 owner demo
+on:
+  push:
+    branches: [publish/little-me-m1-owner]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/publish-static-artifact.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_PROJECT: little-me-owner-demo
+          INPUT_BLOB_SHA: 0d883f7a5262310de954e0d9d6a1e1365927c6bc
+          INPUT_SHA256: d387714eef31ff22566ccc91d1a2c4b7007c344a8e29f79c41054b0c68489f17
+          INPUT_SOURCE_SHA: 00b33e7ffd36cc366495635488e5f0efd3d4db49
