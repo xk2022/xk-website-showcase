@@ -1,0 +1,45 @@
+name: Prepare fixed M1 stage snapshots
+on:
+  push:
+    branches: [prepare/sc-004c-m1-r1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Obtain exact already-public Hub publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .release/input
+          gh api repos/xk2022/xk-website-showcase/actions/runs/46363277110 > .release/input/run.json
+          gh api repos/xk2022/xk-website-showcase/actions/artifacts/15350414794/zip > .release/input/pages.zip
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: resolved-sources
+          run-id: 46363277110
+          github-token: ${{ github.token }}
+          path: .release/input
+      - name: Rebase original compiled UI and validate offline export
+        run: node scripts/prepare-m1-stage.mjs .release/m1-stage .release/input/pages.zip .release/input/run.json .release/input/resolved-sites.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m1-stage-candidates
+          path: |
+            .release/m1-stage/*.zip
+            .release/m1-stage/roles.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exercise original role pages in isolation
+        run: node scripts/test-m1-stage.mjs .release/m1-stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m1-stage-browser
+          path: .release/m1-stage-evidence/
