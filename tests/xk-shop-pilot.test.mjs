@@ -9,7 +9,12 @@ test('XK SHOP pilot describes each stage but never links unapproved demos',()=>{
  for(const stage of ['m1','m2','m3','latest']){
   const page=p.get('products/xk-shop/'+stage+'/index.html');
   assert(page);assert.match(page,/noindex,nofollow/);
-  assert(!page.includes('href="/little-me-'));assert(!page.includes('href="/xk-shop-m'));
+  if(stage==='m1'){
+   assert(page.includes('src="/little-me-shop/"'));
+   assert(page.includes('/little-me-owner-demo/'));
+   assert.equal(registry.find(s=>s.slug==='little-me-shop').ref,'94d8e925b4ece72e21fe6185f424916da2f2c257');
+   assert.equal(registry.find(s=>s.slug==='little-me-owner-demo').ref,'00b33e7ffd36cc366495635488e5f0efd3d4db49');
+  }else assert(!page.includes('href="/little-me-'));assert(!page.includes('href="/xk-shop-m'));
   assert(!p.has('products/xk-shop/'+stage+'/shop/index.html'));
  }
  assert.match(p.get('products/xk-shop/latest/index.html'),/待發布/);
