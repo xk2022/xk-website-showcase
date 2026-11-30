@@ -41,12 +41,15 @@ try {
     for(const stage of ['m1','m2','m3','latest']){
       await page.locator('a[href="/products/xk-shop/'+stage+'/"]').click();
       if(stage==='m1'){
-        await page.getByLabel('米白 S',{exact:true}).fill('0');
-        await page.getByRole('button',{name:'發布並查看顧客畫面'}).click();
-        assert(await page.getByRole('button',{name:'米白 S · 售完'}).isDisabled());
-        await page.getByRole('button',{name:'米白 M · 有貨'}).click();
-        assert.equal(await page.locator('#little-me-m1 [role=status]').textContent(),'已選擇 米白 M');
-        await fit();await page.getByRole('button',{name:'返回調整庫存'}).click();
+        const frame=page.frameLocator('#little-me-m1 iframe');
+        await frame.locator('#collection a').first().click();
+        await frame.getByRole('heading',{name:'奶油羅紋針織衫'}).waitFor();
+        await frame.getByRole('button',{name:'灰杏'}).click();
+        assert(await frame.getByRole('button',{name:'M · 售完'}).isDisabled());
+        await page.getByRole('button',{name:'店主後台',exact:true}).click();
+        await frame.getByRole('heading',{name:'今天，也一起好好經營。'}).waitFor();
+        assert.equal(new URL(await page.getByRole('link',{name:'另開後台'}).getAttribute('href'),live.url).pathname,'/little-me-owner-demo/');
+        await fit();
       }
       await fit();assert(!await page.getByRole('link',{name:'查看展示 Demo'}).count());
       await page.getByRole('link',{name:'返回 XK SHOP 產品頁'}).click();

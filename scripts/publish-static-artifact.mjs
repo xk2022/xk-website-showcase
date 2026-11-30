@@ -57,7 +57,7 @@ const projects = {
     policy: { framework: 'next', status: 'proposal', indexable: false, listed: true },
   },
   'little-me-owner-demo': {
-    sourceRepository: 'xk2022/xk-app-little-me-inventory',
+    sourceRepository: 'xk2022/xk-app-little-me',
     archiveName: 'little-me-owner-demo-static.zip', name: 'Little Me｜店主庫存互動展示',
     policy: { framework: 'interactive', indexable: false },
   },

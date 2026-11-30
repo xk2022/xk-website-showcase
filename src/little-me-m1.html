@@ -1,16 +1,8 @@
-<section id="little-me-m1" aria-labelledby="exhibit-title">
-<style>#little-me-m1{border:1px solid currentColor;border-radius:14px}#little-me-m1 form,#little-me-m1 article{display:grid;gap:12px}#little-me-m1 [hidden]{display:none}#little-me-m1 label{display:grid;gap:4px}#little-me-m1 input,#little-me-m1 button{font:inherit;padding:8px;min-height:44px;max-width:100%;box-sizing:border-box}#little-me-m1 button{cursor:pointer}#little-me-m1 fieldset{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#little-me-m1 img{width:180px;max-width:100%;border-radius:8px}#little-me-m1 td,#little-me-m1 th{padding:4px 12px;text-align:left}</style>
-<h2 id="exhibit-title">Little Me｜商品上架體驗</h2>
-<p>以店主身分調整四個規格的庫存，發布後即可切換到顧客畫面。範例資料僅在本頁生效，重新整理即可重玩。</p>
-<form><h3>店主管理</h3><label>商品名稱<input required maxlength="50" name="product" value="奶油羅紋針織衫"></label>
-<fieldset><legend>各規格現貨件數</legend>
-<label>米白 S<input type="number" min="0" max="999" step="1" required name="stock0" value="3"></label><label>米白 M<input type="number" min="0" max="999" step="1" required name="stock1" value="3"></label><label>灰杏 S<input type="number" min="0" max="999" step="1" required name="stock2" value="3"></label><label>灰杏 M<input type="number" min="0" max="999" step="1" required name="stock3" value="0"></label></fieldset>
-<button>發布並查看顧客畫面</button></form>
-<article hidden><h3 data-name></h3><img src="/little-me-shop/demo/product-01.jpg" alt="奶油色針織衫示意穿搭"><p>試穿筆記 · 153 cm，著用 S，衣襬落在腰線。</p>
-<table><caption>示意尺寸表（cm）</caption><thead><tr><th>尺寸</th><th>衣長</th><th>胸寬</th></tr></thead><tbody><tr><th>S</th><td>49</td><td>50</td></tr><tr><th>M</th><td>51</td><td>52</td></tr></tbody></table>
-<fieldset><legend>選擇顏色與尺寸</legend></fieldset><p role="status"></p><button data-back>返回調整庫存</button></article>
-<p>定版配對 · 商城 94d8e925 ／ 後台 00b33e7f</p></section>
-<script>(()=>{const root=document.querySelector('#little-me-m1'),form=root.querySelector('form'),card=root.querySelector('article'),options=card.querySelector('fieldset'),status=card.querySelector('[role=status]');
-form.onsubmit=event=>{event.preventDefault();card.querySelector('[data-name]').textContent=form.elements.product.value;options.querySelectorAll('button').forEach(b=>b.remove());status.textContent='';
-['米白 S','米白 M','灰杏 S','灰杏 M'].forEach((sku,i)=>{const available=form.elements['stock'+i].valueAsNumber>0,b=document.createElement('button');b.disabled=!available;b.textContent=sku+' · '+(available?'有貨':'售完');b.onclick=()=>{status.textContent='已選擇 '+sku};options.append(b)});form.hidden=true;card.hidden=false;card.querySelector('[data-back]').focus()};
-card.querySelector('[data-back]').onclick=()=>{card.hidden=true;form.hidden=false;form.elements.product.focus()};})();</script>
+<section id="little-me-m1" aria-labelledby="lm-title">
+<h2 id="lm-title">Little Me 原版介面</h2>
+<p>選擇角色即可操作。兩個展示使用各自的範例資料。</p>
+<style>#little-me-m1 .lm-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:1rem 0}#little-me-m1 iframe{display:block;box-sizing:border-box;width:100%;height:78vh;min-height:420px;border:0;background:white;border-radius:8px}#little-me-m1 .lm-actions button{cursor:pointer;font:inherit;padding:.6rem .9rem;min-height:44px;border-radius:5px}#little-me-m1 button[aria-pressed=true]{background:#e2ebf7;color:#13243b;font-weight:bold}</style>
+<div class="lm-actions"><button type="button" aria-pressed="true" data-view="shop">顧客商城</button><button type="button" aria-pressed="false" data-view="owner">店主後台</button><a href="/little-me-shop/" target="_blank" rel="noopener">另開商城</a></div>
+<iframe src="/little-me-shop/" title="Little Me 顧客商城"></iframe>
+</section>
+<script>(()=>{const root=document.getElementById('little-me-m1'),frame=root.querySelector('iframe'),link=root.querySelector('.lm-actions a');for(const button of root.querySelectorAll('[data-view]'))button.onclick=()=>{if(button.getAttribute('aria-pressed')==='true')return;const shop=button.dataset.view==='shop';for(const b of root.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b===button));frame.title='Little Me '+button.textContent;frame.src=link.href=shop?'/little-me-shop/':'/little-me-owner-demo/';link.textContent=shop?'另開商城':'另開後台'};})();</script>
