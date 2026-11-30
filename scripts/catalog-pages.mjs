@@ -1,4 +1,4 @@
-import { mkdir, writeFile, access } from 'node:fs/promises';
+import { mkdir, writeFile, access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { validateStageReleases, approvedStage, latestStage } from './stage-releases.mjs';
 import { validateCatalog } from './catalog.mjs';
