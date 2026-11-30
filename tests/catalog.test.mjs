@@ -47,3 +47,9 @@ test('unlisted demo, synthetic rights in production, and proposal indexing rejec
   const x=approved();x.entries[0].indexPolicy='index';
   assert.throws(()=>validateCatalog(x,[{...sample[0],indexable:true,status:'proposal'}],{fixture:true}));
 });
+
+test('SC-005 covers every legacy registry identity without promoting client drafts',()=>{
+ const fixed=new Set(['xk-shop-m1-r1-shop','xk-shop-m1-r1-admin']);
+ assert.deepEqual(catalog.entries.filter(e=>e.id!=='xk-shop').map(e=>e.id).sort(),registry.filter(d=>!fixed.has(d.slug)).map(d=>d.slug).sort());
+ for(const e of catalog.entries.filter(e=>e.collection==='clients')){assert.equal(e.visibility,'draft');assert.equal(e.indexPolicy,'noindex');assert.equal(e.publishedDemoRef,null);}
+});

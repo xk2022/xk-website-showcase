@@ -59,7 +59,9 @@ test('two stages / two roles validate isolated static base paths and offline CSP
 });
 test('render only approved versions and explicit latest; no candidate links',async()=>{
  const catalog=JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../config/catalog.json',import.meta.url),'utf8'));
- const l=ledger();approve(l.releases[0]);l.latest='m1-r1';const pages=renderCatalog(catalog,registry(l),[],{stageLedger:l});
+ const l=ledger();approve(l.releases[0]);l.latest='m1-r1';
+ const existing=JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../config/showcases.json',import.meta.url),'utf8'));
+ const stages=registry(l);const pages=renderCatalog(catalog,[...existing.filter(d=>!d.slug.startsWith('xk-shop-m1-r1-')), ...stages],[],{stageLedger:l});
  assert.match(pages.get('products/xk-shop/m1/index.html'),/href="\/xk-shop-m1-r1-shop\//);
  assert.doesNotMatch(pages.get('products/xk-shop/m2/index.html'),/href="\/xk-shop-m2-r1-shop\//);
  assert.match(pages.get('products/xk-shop/latest/index.html'),/href="\/xk-shop-m1-r1-admin\//);
