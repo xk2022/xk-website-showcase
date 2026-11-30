@@ -1,0 +1,37 @@
+name: Publish reviewed M1 r1 snapshots
+on:
+  push:
+    branches: [publish/sc-004c-m1-r1]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify exact successful preparation run and artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/xk2022/xk-website-showcase/actions/runs/46371779508 --jq 'select(.head_sha=="e9df6f62284129ca60400936ae42ec82e3777479" and .conclusion=="success" and .status=="completed")|.id' | grep -x 46371779508
+          gh api repos/xk2022/xk-website-showcase/actions/artifacts/15355210460 --jq 'select(.digest=="sha256:577e33eba86cfa3f97d30fb5092f5c766ddfa835f972922f86f81d495bf9e009" and .workflow_run.id==46371779508 and .expired==false)|.id' | grep -x 15355210460
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: m1-stage-candidates
+          run-id: 46371779508
+          github-token: ${{ github.token }}
+          path: reviewed
+      - name: Publish only reviewed immutable ZIPs
+        working-directory: reviewed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '00f4bc7ba2d85601d8d22ec5fc58b82f0b9481b6b332072e94378c8698e1a6b1  xk-shop-m1-r1-shop-static.zip' | sha256sum --check
+          if gh release view 'xk-shop-m1-r1-shop' >/dev/null 2>&1; then echo 'Refusing existing release'; exit 1; fi
+          gh release create 'xk-shop-m1-r1-shop' 'xk-shop-m1-r1-shop-static.zip' --repo xk2022/xk-website-showcase --target 'e9df6f62284129ca60400936ae42ec82e3777479' --title 'XK SHOP M1 r1 shop — frozen offline demo' --notes 'Source 94d8e925b4ece72e21fe6185f424916da2f2c257; verified rebased original public Hub output, preparation 46371779508; SHA256 00f4bc7ba2d85601d8d22ec5fc58b82f0b9481b6b332072e94378c8698e1a6b1.' --draft --prerelease
+          gh release edit 'xk-shop-m1-r1-shop' --repo xk2022/xk-website-showcase --draft=false
+          echo '305fc8bf07ecf83a4a6a8837ce9a5f14b4df37cf14385d08bbe2f14029c7ee2b  xk-shop-m1-r1-admin-static.zip' | sha256sum --check
+          if gh release view 'xk-shop-m1-r1-admin' >/dev/null 2>&1; then echo 'Refusing existing release'; exit 1; fi
+          gh release create 'xk-shop-m1-r1-admin' 'xk-shop-m1-r1-admin-static.zip' --repo xk2022/xk-website-showcase --target 'e9df6f62284129ca60400936ae42ec82e3777479' --title 'XK SHOP M1 r1 admin — frozen offline demo' --notes 'Source 00b33e7ffd36cc366495635488e5f0efd3d4db49; verified rebased original public Hub output, preparation 46371779508; SHA256 305fc8bf07ecf83a4a6a8837ce9a5f14b4df37cf14385d08bbe2f14029c7ee2b.' --draft --prerelease
+          gh release edit 'xk-shop-m1-r1-admin' --repo xk2022/xk-website-showcase --draft=false
