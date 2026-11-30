@@ -37,6 +37,17 @@ try {
       assert.equal(await page.locator('[data-case]').count(),expected);
       await page.getByRole('link',{name:'返回展示中心'}).click();
     }
+    const production=JSON.parse(await readFile(new URL('../config/catalog.json',import.meta.url),'utf8'));
+    for(const entry of production.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef)){
+      await page.goto(live.url+'/'+entry.collection+'/');
+      await page.getByLabel('網站種類').selectOption(entry.siteType);
+      const card=page.getByRole('link',{name:entry.title,exact:true});await card.focus();await page.keyboard.press('Enter');
+      await page.getByRole('heading',{name:entry.title,exact:true}).waitFor();await fit();
+      assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex,nofollow');
+      const href=await page.getByRole('link',{name:'查看展示 Demo'}).getAttribute('href');assert.equal(href,'/'+entry.publishedDemoRef+'/');
+      assert((await page.request.get(live.url+href)).ok());
+      await page.getByRole('link',{name:'返回展示中心'}).click();assert.equal(new URL(page.url()).pathname,'/');
+    }
     const stageLedger=JSON.parse(await readFile(new URL('../config/stage-releases.json',import.meta.url),'utf8'));
     const approved=stageLedger.releases.filter(r=>r.milestone==='m1'&&r.status==='approved').sort((a,b)=>b.revision-a.revision)[0];
     await page.goto(live.url+'/products/xk-shop/');
