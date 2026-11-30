@@ -42,9 +42,13 @@
           ]
         }
       ],
-      "status": "candidate",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "hubSha": "425fa3c14979ef22db1ea49f61c86a0f6e7a6310",
+        "runId": 46372762196,
+        "reviewed": true
+      }
     }
   ],
-  "latest": null
+  "latest": "m1-r1"
 }
