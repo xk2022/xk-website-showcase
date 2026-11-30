@@ -40,6 +40,14 @@ try {
     await page.goto(live.url+'/products/xk-shop/');
     for(const stage of ['m1','m2','m3','latest']){
       await page.locator('a[href="/products/xk-shop/'+stage+'/"]').click();
+      if(stage==='m1'){
+        await page.getByLabel('米白 S',{exact:true}).fill('0');
+        await page.getByRole('button',{name:'發布並查看顧客畫面'}).click();
+        assert(await page.getByRole('button',{name:'米白 S · 售完'}).isDisabled());
+        await page.getByRole('button',{name:'米白 M · 有貨'}).click();
+        assert.equal(await page.locator('#little-me-m1 [role=status]').textContent(),'已選擇 米白 M');
+        await fit();await page.getByRole('button',{name:'返回調整庫存'}).click();
+      }
       await fit();assert(!await page.getByRole('link',{name:'查看展示 Demo'}).count());
       await page.getByRole('link',{name:'返回 XK SHOP 產品頁'}).click();
     }
