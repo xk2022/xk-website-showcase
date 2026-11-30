@@ -37,6 +37,12 @@ try {
       assert.equal(await page.locator('[data-case]').count(),expected);
       await page.getByRole('link',{name:'返回展示中心'}).click();
     }
+    await page.goto(live.url+'/products/xk-shop/');
+    for(const stage of ['m1','m2','m3','latest']){
+      await page.locator('a[href="/products/xk-shop/'+stage+'/"]').click();
+      await fit();assert(!await page.getByRole('link',{name:'查看展示 Demo'}).count());
+      await page.getByRole('link',{name:'返回 XK SHOP 產品頁'}).click();
+    }
     await page.goto(synthetic.url+'/products/');
     await page.getByLabel('網站種類').selectOption('BRAND');
     await page.getByText('目前沒有符合條件的公開案例').waitFor();
