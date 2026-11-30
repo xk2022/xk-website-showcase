@@ -1,5 +1,50 @@
 {
   "schemaVersion": 1,
-  "releases": [],
+  "releases": [
+    {
+      "product": "xk-shop",
+      "milestone": "m1",
+      "revision": 1,
+      "dataset": "synthetic-m1-independent",
+      "pairEvidence": {
+        "repository": "xk2022/xk-app-little-me",
+        "runId": 46347269494,
+        "shaShop": "94d8e925b4ece72e21fe6185f424916da2f2c257",
+        "shaAdmin": "00b33e7ffd36cc366495635488e5f0efd3d4db49"
+      },
+      "roles": [
+        {
+          "role": "shop",
+          "slug": "xk-shop-m1-r1-shop",
+          "repository": "xk2022/xk-shop-little-me",
+          "sourceSha": "94d8e925b4ece72e21fe6185f424916da2f2c257",
+          "sha256": "00f4bc7ba2d85601d8d22ec5fc58b82f0b9481b6b332072e94378c8698e1a6b1",
+          "sourceRunId": 46341011929,
+          "artifactUrl": "https://github.com/xk2022/xk-website-showcase/releases/download/xk-shop-m1-r1-shop/xk-shop-m1-r1-shop-static.zip",
+          "reviewed": true,
+          "limitations": [
+            "固定原版離線展示，使用合成資料；不連正式後端、不收款、不出貨。",
+            "兩角色獨立瀏覽器狀態，不宣稱跨站即時庫存同步。"
+          ]
+        },
+        {
+          "role": "admin",
+          "slug": "xk-shop-m1-r1-admin",
+          "repository": "xk2022/xk-app-little-me",
+          "sourceSha": "00b33e7ffd36cc366495635488e5f0efd3d4db49",
+          "sha256": "305fc8bf07ecf83a4a6a8837ce9a5f14b4df37cf14385d08bbe2f14029c7ee2b",
+          "sourceRunId": 46347269506,
+          "artifactUrl": "https://github.com/xk2022/xk-website-showcase/releases/download/xk-shop-m1-r1-admin/xk-shop-m1-r1-admin-static.zip",
+          "reviewed": true,
+          "limitations": [
+            "固定原版離線展示，使用合成資料；不連正式後端、不收款、不出貨。",
+            "兩角色獨立瀏覽器狀態，不宣稱跨站即時庫存同步。"
+          ]
+        }
+      ],
+      "status": "candidate",
+      "approval": null
+    }
+  ],
   "latest": null
 }

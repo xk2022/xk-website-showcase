@@ -423,5 +423,39 @@
       "workflow": ".github/workflows/check.yml",
       "job": "storefront"
     }
+  },
+  {
+    "slug": "xk-shop-m1-r1-shop",
+    "name": "Little Me M1 r1｜顧客商城",
+    "category": "XK SHOP 固定階段離線展示",
+    "repository": "xk2022/xk-shop-little-me",
+    "ref": "94d8e925b4ece72e21fe6185f424916da2f2c257",
+    "framework": "next",
+    "listed": false,
+    "indexable": false,
+    "brand": "Little Me",
+    "purpose": "原版 M1 固定展示；合成資料、獨立瀏覽器狀態，不連正式後端。",
+    "staticArtifact": {
+      "url": "https://github.com/xk2022/xk-website-showcase/releases/download/xk-shop-m1-r1-shop/xk-shop-m1-r1-shop-static.zip",
+      "sha256": "00f4bc7ba2d85601d8d22ec5fc58b82f0b9481b6b332072e94378c8698e1a6b1",
+      "sourceSha": "94d8e925b4ece72e21fe6185f424916da2f2c257"
+    }
+  },
+  {
+    "slug": "xk-shop-m1-r1-admin",
+    "name": "Little Me M1 r1｜店主後台",
+    "category": "XK SHOP 固定階段離線展示",
+    "repository": "xk2022/xk-app-little-me",
+    "ref": "00b33e7ffd36cc366495635488e5f0efd3d4db49",
+    "framework": "interactive",
+    "listed": false,
+    "indexable": false,
+    "brand": "Little Me",
+    "purpose": "原版 M1 固定展示；合成資料、獨立瀏覽器狀態，不連正式後端。",
+    "staticArtifact": {
+      "url": "https://github.com/xk2022/xk-website-showcase/releases/download/xk-shop-m1-r1-admin/xk-shop-m1-r1-admin-static.zip",
+      "sha256": "305fc8bf07ecf83a4a6a8837ce9a5f14b4df37cf14385d08bbe2f14029c7ee2b",
+      "sourceSha": "00b33e7ffd36cc366495635488e5f0efd3d4db49"
+    }
   }
 ]
