@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { validateSites, validateExport, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
+import { readStageLedger, validateStageReleases } from './stage-releases.mjs';
 import { collectionNav, writeCatalogPages } from './catalog-pages.mjs';
 import { capturePreview } from './capture-preview.mjs';
 import { materializeStaticArtifact } from './static-artifact.mjs';
@@ -11,6 +12,8 @@ import { resolveSources, validateResolvedSources, sourceBuildEnvironment } from 
 const sites = JSON.parse(await readFile(process.argv[3] ? resolve(process.argv[3]) : new URL('../config/showcases.json', import.meta.url), 'utf8'));
 const output = resolve('dist');
 validateSites(sites);
+const stageLedger=await readStageLedger();
+validateStageReleases(stageLedger,sites);
 if (process.env.GITHUB_TOKEN || process.env.GH_TOKEN) throw new Error('Run the build without GITHUB_TOKEN/GH_TOKEN. Source checks belong in the separate resolution job.');
 const resolved = process.argv[2]
   ? JSON.parse(await readFile(resolve(process.argv[2]), 'utf8'))
@@ -87,7 +90,7 @@ try {
   }
   const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
   const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
-  await writeCatalogPages(staging, catalog, sites, manifest);
+  await writeCatalogPages(staging, catalog, sites, manifest, {stageLedger});
   const cards = renderGallery(sites);
   await writeFile(join(staging, 'index.html'), template.replace('<!-- COLLECTIONS -->', collectionNav()).replace('<!-- SHOWCASES -->', cards));
   await writeFile(join(staging, 'robots.txt'), buildRobots(sites));

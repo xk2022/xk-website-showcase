@@ -1,5 +1,6 @@
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { validateStageReleases, approvedStage, latestStage } from './stage-releases.mjs';
 import { validateCatalog } from './catalog.mjs';
 import { escape, origin } from './static-export.mjs';
 
@@ -37,6 +38,8 @@ function detail(x,registry,entries,manifest){
 }
 export function renderCatalog(catalog,registry,manifest=[],options={}){
   validateCatalog(catalog,registry,options);
+  const stageLedger=options.stageLedger||{schemaVersion:1,releases:[],latest:null};
+  validateStageReleases(stageLedger,registry);
   for(const s of registry)if(Object.hasOwn(collections,s.slug))throw new Error('Collection route conflicts with registry: '+s.slug);
   const entries=catalog.entries.filter(x=>x.visibility==='public');
   const counts=new Map();for(const x of entries)if(x.brand!=='匿名')counts.set(x.brand,(counts.get(x.brand)||0)+1);
@@ -50,12 +53,14 @@ export function renderCatalog(catalog,registry,manifest=[],options={}){
     const visible=x.milestones.filter(m=>m.visibility==='public');
     if(visible.length!==3||visible.map(m=>m.id).join(',')!=='m1,m2,m3'||visible.some(m=>!['planned','in-development'].includes(m.status)))throw new Error('XK SHOP pilot requires three unapproved planning stages');
     const back='<p><a href="'+route(x)+'">返回 XK SHOP 產品頁</a></p>';
+    const versionLinks=r=>'<section><h2>'+e(r.milestone.toUpperCase())+' · r'+r.revision+'</h2><p>已核准固定展示版本，只使用合成資料，角色間未必同步。</p>'+r.roles.map(v=>'<p>'+link(v.slug,v.role==='shop'?'顧客端 Demo':'店主端 Demo')+'</p>'+list(v.limitations)).join('')+'</section>';
     for(const m of visible){
+      const releases=approvedStage(stageLedger,m.id);
       const path=route(x)+m.id+'/';
-      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p></section>'));
+      pages.set(path.slice(1)+'index.html',page(m.label,path,back+'<h1>'+e(m.label)+'</h1><p class="badge">'+e(labels[m.status])+'</p><p>'+e(m.publicSummary)+'</p>'+block('階段目標',m.goal)+'<section><h2>雙角色操作與驗收規格</h2>'+list(m.scope)+'</section><section><h2>操作限制</h2>'+list(m.limitations)+'</section>'+(releases.length?releases.map(versionLinks).join(''):'<p>顧客端與店主端 Demo 待固定版本核准及公開驗收；目前不提供操作連結。</p>')));
     }
     const latest=route(x)+'latest/';
-    pages.set(latest.slice(1)+'index.html',page('XK SHOP｜最新核准版本',latest,back+'<h1>最新核准版本</h1><p>待發布：尚無通過雙端驗收與版本發布核准的里程碑。</p><p>既有獨立展示不代表階段驗收完成。</p>'));
+    pages.set(latest.slice(1)+'index.html',page('XK SHOP｜最新核准版本',latest,back+'<h1>最新核准版本</h1>'+(latestStage(stageLedger)?versionLinks(latestStage(stageLedger)):'<p>待發布：尚無通過雙端驗收與版本發布核准的里程碑。</p><p>既有獨立展示不代表階段驗收完成。</p>')));
   }
   return pages;
 }
