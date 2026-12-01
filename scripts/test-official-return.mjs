@@ -20,15 +20,18 @@ try{
    assert.deepEqual(await nav.getByRole('link').evaluateAll(a=>a.map(n=>n.href)),officialReturns.map(x=>x[1]));
    await page.getByRole('link',{name:'開啟展示 Demo'}).click();
    assert.equal(new URL(page.url()).pathname,'/'+slug+'/');
-   await page.goBack();assert.equal(new URL(page.url()).pathname,path);
+   await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(base+path);assert.equal(new URL(page.url()).pathname,path);
   }
   for(const [label,url] of officialReturns){
    await page.goto(base+'/');
    const link=page.getByRole('navigation',{name:'返回官方網站'}).getByRole('link',{name:label,exact:true});
-   await link.focus();await page.keyboard.press('Enter');
-   await page.waitForURL(u=>u.origin===new URL(url).origin);
+   await link.focus();
+   await Promise.all([page.waitForURL(u=>u.origin===new URL(url).origin&&u.pathname===new URL(url).pathname,{waitUntil:'load'}),page.keyboard.press('Enter')]);
    assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
-   await page.goBack();assert.equal(new URL(page.url()).origin,base);
+   await page.waitForLoadState('load');
+   await page.goBack({waitUntil:'domcontentloaded'});
+   await page.waitForURL(u=>u.origin===base&&u.pathname==='/',{timeout:15000});
+   assert.equal(new URL(page.url()).origin,base);
    assert((await page.request.get(url)).ok(),url);
   }
   await page.close();
