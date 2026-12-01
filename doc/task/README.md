@@ -21,7 +21,7 @@
 | [SC-002](sc002.md) | 共用展示資料契約 | SC-001 | COMPLETED（資料契約） |
 | [SC-003](sc003.md) | 產品與案例公版、公開歷程 | SC-002 | COMPLETED（公版） |
 | [SC-004](sc004.md) | XK SHOP M1–M3 展示試點 | SC-003 | IN_PROGRESS（M1 r1 固定版本已核准，M2/M3 展示暫緩） |
-| [SC-005](sc005.md) | 既有作品分類與遷移 | SC-003、SC-004A～C | IN_PROGRESS（待驗收） |
+| [SC-005](sc005.md) | 既有作品分類與遷移 | SC-003、SC-004A～C | IN_PROGRESS（部署及重測通過，無障礙待補） |
 | [SC-006](sc006.md) | 官網三套作品入口整合 | SC-005 | PLANNED |
 | [SC-007](sc007.md) | 版本發布、封存、治理與回復 | SC-002、SC-004；最終整合需 SC-005、006 | IN_PROGRESS（版本治理實作，待真實發布與整合） |
 

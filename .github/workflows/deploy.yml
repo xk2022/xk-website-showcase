@@ -170,6 +170,15 @@ jobs:
           name: catalog-layout-screenshots
           path: .release/catalog-layout/
           retention-days: 14
+      - name: Audit Showcase catalog accessibility
+        run: node scripts/test-catalog-accessibility.mjs dist
+      - name: Retain accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: catalog-accessibility
+          path: .release/catalog-accessibility.json
+          retention-days: 14
       - name: Verify stage role output offline
         run: node scripts/verify-stage-runtime.mjs dist
       - name: Run exact transport source browser suite against Hub output
