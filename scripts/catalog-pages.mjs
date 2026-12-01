@@ -14,7 +14,7 @@ const e = escape;
 const list = (items=[]) => items.length ? '<ul>'+items.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>' : '<p>尚未提供公開摘要。</p>';
 const block = (title,text) => '<section><h2>'+e(title)+'</h2><p>'+e(text || '尚未提供公開摘要。')+'</p></section>';
 const shot = s => s ? '<img loading="lazy" src="'+e(s.path)+'" alt="'+e(s.alt)+'" width="960" height="540">' : '';
-const link = (ref,label='查看展示 Demo') => '<a class="button" href="/'+e(ref)+'/">'+e(label)+'</a>';
+const link = (ref,label='查看展示 Demo') => '<a class="button" href="/'+e(ref)+'/">'+e(label)+'</a> <a href="/demo-return/'+e(ref)+'/">展示與返回入口</a>';
 export const collectionNav = () => '<nav aria-label="展示目的" class="collection-nav">'+Object.entries(collections).map(([k,v])=>'<a href="/'+k+'/">'+v+'</a>').join('')+'</nav>';
 export const sharedStyle = await readFile(new URL('../src/showcase-shared.css',import.meta.url),'utf8');
 const style=sharedStyle+'\n'+await readFile(new URL('../src/catalog.css',import.meta.url),'utf8');

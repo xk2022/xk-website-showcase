@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { officialReturns } from './official-return.mjs';
+import { createPreviewServer } from './test-transport.mjs';
+const read=async p=>JSON.parse(await readFile(new URL('../config/'+p,import.meta.url),'utf8'));
+const catalog=await read('catalog.json'),ledger=await read('stage-releases.json');
+const refs=[...new Set([...catalog.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef).map(e=>e.publishedDemoRef),...ledger.releases.filter(r=>r.status==='approved').flatMap(r=>r.roles.map(v=>v.slug))])];
+const live=process.argv[2]==='--live',server=live?null:await createPreviewServer(resolve(process.argv[2]||'dist')),base=server?.url||'https://showcase.xplorekaleidoscope.com';
+let browser;
+try{
+ browser=await chromium.launch();
+ for(const width of [390,1440]){
+  const page=await browser.newPage({viewport:{width,height:844}});
+  for(const slug of refs){
+   const path='/demo-return/'+slug+'/';
+   assert((await page.goto(base+path))?.ok(),path);
+   const nav=page.getByRole('navigation',{name:'返回官方網站'});
+   assert.deepEqual(await nav.getByRole('link').evaluateAll(a=>a.map(n=>n.href)),officialReturns.map(x=>x[1]));
+   await page.getByRole('link',{name:'開啟展示 Demo'}).click();
+   assert.equal(new URL(page.url()).pathname,'/'+slug+'/');
+   await page.goBack();assert.equal(new URL(page.url()).pathname,path);
+  }
+  for(const [label,url] of officialReturns){
+   await page.goto(base+'/');
+   const link=page.getByRole('navigation',{name:'返回官方網站'}).getByRole('link',{name:label,exact:true});
+   await link.focus();await page.keyboard.press('Enter');
+   await page.waitForURL(u=>u.origin===new URL(url).origin);
+   assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
+   await page.goBack();assert.equal(new URL(page.url()).origin,base);
+   assert((await page.request.get(url)).ok(),url);
+  }
+  await page.close();
+  console.log('SC-006 return navigation passed '+width+'px '+(live?'live':'preview'));
+ }
+}finally{await browser?.close();await server?.close()}

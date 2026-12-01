@@ -5,7 +5,10 @@ import { chromium } from 'playwright';
 import axe from 'axe-core';
 import { createPreviewServer } from './test-transport.mjs';
 const catalog=JSON.parse(await readFile(new URL('../config/catalog.json',import.meta.url),'utf8'));
+const ledger=JSON.parse(await readFile(new URL('../config/stage-releases.json',import.meta.url),'utf8'));
+const refs=[...new Set([...catalog.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef).map(e=>e.publishedDemoRef),...ledger.releases.filter(r=>r.status==='approved').flatMap(r=>r.roles.map(v=>v.slug))])];
 const paths=['/','/products/','/clients/','/templates/','/labs/',...catalog.entries.filter(e=>e.visibility==='public').map(e=>'/'+e.collection+'/'+e.slug+'/'),...['m1','m2','m3','latest'].map(s=>'/products/xk-shop/'+s+'/')];
+paths.push(...refs.map(s=>'/demo-return/'+s+'/'));
 const server=await createPreviewServer(resolve(process.argv[2]||'dist'));
 const report=[];let browser;
 try{
