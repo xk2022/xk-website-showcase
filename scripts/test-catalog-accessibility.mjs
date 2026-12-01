@@ -15,6 +15,8 @@ try{
   await page.route('**/*',r=>new URL(r.request().url()).origin===server.url?r.continue():r.abort());
   for(const path of paths){
    assert((await page.goto(server.url+path,{waitUntil:'networkidle'}))?.ok(),path);
+   const links=await page.getByRole('navigation',{name:'返回官方網站'}).getByRole('link').evaluateAll(nodes=>nodes.map(n=>({href:n.href,rel:n.rel,target:n.target})));
+   assert.deepEqual(links,['/','/solutions/','/quotation/','/contact/'].map(p=>({href:'https://www.xplorekaleidoscope.com'+p,rel:'noreferrer',target:''})));
    await page.addScriptTag({content:axe.source});
    const result=await page.evaluate(async()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},iframes:false}));
    report.push({path,width,violations:result.violations,incomplete:result.incomplete,passes:result.passes.map(r=>r.id)});
