@@ -179,6 +179,8 @@ jobs:
           name: catalog-accessibility
           path: .release/catalog-accessibility.json
           retention-days: 14
+      - name: Verify fixed return and cross-site navigation
+        run: node scripts/test-official-return.mjs dist
       - name: Verify stage role output offline
         run: node scripts/verify-stage-runtime.mjs dist
       - name: Run exact transport source browser suite against Hub output
@@ -282,5 +284,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci && npx playwright install --with-deps chromium
+      - name: Verify live fixed return and cross-site navigation
+        run: node scripts/test-official-return.mjs --live
       - name: Verify published stage role assets and browser flow
         run: node scripts/verify-stage-runtime.mjs --live

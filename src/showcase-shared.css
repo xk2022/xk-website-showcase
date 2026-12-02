@@ -63,3 +63,7 @@
   }
   .return-nav { margin-bottom: 10px; }
 }
+
+.official-return ul { display:flex; flex-wrap:wrap; gap:8px 20px; list-style:none; padding:0; margin:0; }
+.official-return a { display:inline-flex; align-items:center; min-height:44px; color:var(--showcase-accent); text-decoration:underline; }
+.official-return a:focus-visible { outline:3px solid #60a5fa; outline-offset:3px; }
