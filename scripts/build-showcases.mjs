@@ -89,6 +89,9 @@ try {
     }
     manifest.push({ slug: s.slug, repository: s.repository, sha: s.sha, ...(s.release ? { release: s.release } : {}), ...(s.staticArtifact ? { staticArtifact: { ...s.staticArtifact } } : {}) });
   }
+  const brand = new URL('../src/brand/v2/', import.meta.url);
+  await cp(brand, join(staging, '_brand', 'v2'), { recursive: true });
+  await cp(new URL('favicon.ico', brand), join(staging, 'favicon.ico'));
   const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
   const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
   await writeCatalogPages(staging, catalog, sites, manifest, {stageLedger});
