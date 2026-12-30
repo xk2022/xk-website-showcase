@@ -22,6 +22,7 @@ test('V2 brand assets match the approved SHA-256 digests', async () => {
 
 test('only the home and collection listings link V2 icons', async () => {
   const home = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.match(home, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(home, /<header[^>]*>\s*<img [^>]*src="\/_brand\/v2\/xk-logo-primary\.svg" alt="XK SYSTEM" width="2198" height="480"/);
   const fixture = JSON.parse(await readFile(new URL('./fixtures/catalog.synthetic.json', import.meta.url), 'utf8'));
   const pages = renderCatalog(fixture, [], [], { fixture: true });
@@ -35,6 +36,7 @@ test('only the home and collection listings link V2 icons', async () => {
     ]) assert.ok(head.includes(link), link);
   }
   for (const [path, html] of pages) {
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, path);
     if (!listings.includes(path)) assert.ok(!html.includes('/_brand/v2/'), path);
   }
 });
@@ -50,7 +52,7 @@ test('listed concept proposals have a distinct notice and action while remaining
   assert.match(html, /概念提案・非官方網站，未代表正式客戶委託。/);
   assert.match(html, /查看概念提案/);
   assert.doesNotMatch(html, /瀏覽展示案例/);
-  assert.match(buildRobots([proposal]), /Disallow: \/yuan-guang-pcb\//);
+  assert.equal(buildRobots([proposal]), 'User-agent: *\nAllow: /\n');
   assert.doesNotMatch(buildRobots([proposal]), /Sitemap:/);
   assert.throws(() => validateSites([{ ...proposal, indexable: true }]), /must remain non-indexable/);
   assert.throws(() => validateSites([{ ...proposal, indexable: undefined }]), /must remain non-indexable/);
@@ -199,7 +201,7 @@ test('legacy apparel repository is a non-indexable APP screenshot, not a separat
   const html = renderGallery([app, apparel]);
   assert.match(html, /APP｜專屬行動應用 <small class="count">2 件/);
   assert.doesNotMatch(html, /XK｜其他網站/);
-  assert.match(buildRobots([apparel]), /Disallow: \/apparel-store\//);
+  assert.equal(buildRobots([apparel]), 'User-agent: *\nAllow: /\n');
   assert.throws(() => validateSites([{ ...apparel, indexable: true }]), /non-indexable/);
 });
 
@@ -233,7 +235,7 @@ test('Logistics Git-built demo is interactive in the APP gallery and remains exc
   assert.doesNotMatch(cards, /查看畫面預覽/);
   assert.match(renderGallery([logisticsDemo]), /APP｜專屬行動應用/);
   const robots = buildRobots([logisticsDemo]);
-  assert.match(robots, /Disallow: \/logistics\//);
+  assert.equal(robots, 'User-agent: *\nAllow: /\n');
   assert.doesNotMatch(robots, /Sitemap:/);
 });
 
