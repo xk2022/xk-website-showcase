@@ -15,21 +15,28 @@ const list = (items=[]) => items.length ? '<ul>'+items.map(x=>'<li>'+e(x)+'</li>
 const block = (title,text) => '<section><h2>'+e(title)+'</h2><p>'+e(text || '尚未提供公開摘要。')+'</p></section>';
 const shot = s => s ? '<img loading="lazy" src="'+e(s.path)+'" alt="'+e(s.alt)+'" width="960" height="540">' : '';
 const link = (ref,label='查看展示 Demo') => '<a class="button" href="/'+e(ref)+'/">'+e(label)+'</a> <a href="/demo-return/'+e(ref)+'/">展示與返回入口</a>';
-export const collectionNav = () => '<nav aria-label="展示目的" class="collection-nav">'+Object.entries(collections).map(([k,v])=>'<a href="/'+k+'/">'+v+'</a>').join('')+'</nav>';
+export function collectionNav(entries) {
+  const links = Object.entries(collections)
+    .filter(([key]) => entries === undefined || entries.some(x => x.visibility === 'public' && x.collection === key))
+    .map(([key, label]) => '<a href="/'+key+'/">'+label+'</a>');
+  return '<nav aria-label="展示目的" class="collection-nav">'+links.join('')+'</nav>';
+}
 export const sharedStyle = await readFile(new URL('../src/showcase-shared.css',import.meta.url),'utf8');
 const style=sharedStyle+'\n'+await readFile(new URL('../src/catalog.css',import.meta.url),'utf8');
 const collectionIcons = `<link rel="icon" type="image/svg+xml" href="/_brand/v2/icon.svg">
 <link rel="icon" type="image/x-icon" href="/_brand/v2/favicon.ico">
 <link rel="apple-touch-icon" href="/_brand/v2/apple-icon.png">`;
-function page(title,path,body,icons=''){
-  return '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+'｜XK SYSTEM Showcase</title><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="'+origin+e(path)+'">'+icons+'<style>'+style+'</style></head><body><main><nav class="return-nav" aria-label="返回導航"><a href="/">返回展示中心</a></nav>'+collectionNav()+body+'</main><footer>'+officialReturnNav()+'</footer></body></html>';
+function page(title,path,body,icons='',navEntries){
+  return '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+'｜XK SYSTEM Showcase</title><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="'+origin+e(path)+'">'+icons+'<style>'+style+'</style></head><body><main><nav class="return-nav" aria-label="返回導航"><a href="/">返回展示中心</a></nav>'+collectionNav(navEntries)+body+'</main><footer>'+officialReturnNav()+'</footer></body></html>';
 }
 const m1Exhibit=await readFile(new URL('../src/little-me-m1.html',import.meta.url),'utf8');
 const filterScript = '<script>(()=>{const t=document.querySelector("#site-type"),b=document.querySelector("#brand-filter"),rows=[...document.querySelectorAll("[data-case]")],empty=document.querySelector("#empty-filter");function apply(update){let n=0;for(const r of rows){r.hidden=!!((t.value&&r.dataset.type!==t.value)||(b.value&&r.dataset.brand!==b.value));if(!r.hidden)n++}empty.hidden=n>0;document.querySelector("#result-count").textContent=n+" 件";if(update){const u=new URL(location.href);for(const [k,v] of [["type",t.value],["brand",b.value]]){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,"",u)}}const q=new URLSearchParams(location.search);for(const [el,k] of [[t,"type"],[b,"brand"]]){const v=q.get(k);if([...el.options].some(o=>o.value===v))el.value=v}t.addEventListener("change",()=>apply(true));b.addEventListener("change",()=>apply(true));document.querySelector("#reset-filter").addEventListener("click",()=>{t.value="";b.value="";apply(true)});apply(false)})()</script>';
-function listing(key,entries,eligible){
+function listing(key,publicEntries,eligible){
+  const entries = publicEntries.filter(x => x.collection === key);
+  const visibleTypes = types.filter(type => entries.some(x => x.siteType === type));
   const option=(value,label=value)=>'<option value="'+e(value)+'">'+e(label)+'</option>';
   const cards=entries.map(x=>'<article class="card" data-case data-type="'+e(x.siteType)+'" data-brand="'+e(x.brand)+'">'+shot(x.screenshot)+'<p class="badge">'+e(x.siteType)+' · '+e(labels[x.status])+'</p><h2><a href="'+route(x)+'">'+e(x.title)+'</a></h2><p>'+e(x.summary)+'</p></article>').join('');
-  return page(collections[key],'/'+key+'/','<header><h1>'+collections[key]+'</h1><p>依網站種類與品牌探索已核准公開的展示內容。</p></header><div class="controls"><label>網站種類<select id="site-type">'+option('','全部種類')+types.map(x=>option(x)).join('')+'</select></label><label>品牌<select id="brand-filter">'+option('','全部品牌')+eligible.map(x=>option(x)).join('')+'</select></label><button id="reset-filter" type="button">清除篩選</button><p id="result-count" role="status">'+entries.length+' 件</p></div><p id="empty-filter" '+(entries.length?'hidden':'')+'>目前沒有符合條件的公開案例，展示內容籌備中。</p><div class="grid">'+cards+'</div>'+filterScript,collectionIcons);
+  return page(collections[key],'/'+key+'/','<header><h1>'+collections[key]+'</h1><p>依網站種類與品牌探索已核准公開的展示內容。</p></header><div class="controls"><label>網站種類<select id="site-type">'+option('','全部種類')+visibleTypes.map(x=>option(x)).join('')+'</select></label><label>品牌<select id="brand-filter">'+option('','全部品牌')+eligible.map(x=>option(x)).join('')+'</select></label><button id="reset-filter" type="button">清除篩選</button><p id="result-count" role="status">'+entries.length+' 件</p></div><p id="empty-filter" '+(entries.length?'hidden':'')+'>目前沒有符合條件的公開案例，展示內容籌備中。</p><div class="grid">'+cards+'</div>'+filterScript,collectionIcons,publicEntries);
 }
 function detail(x,registry,entries,manifest){
   const p=x.presentation||{};
@@ -51,7 +58,7 @@ export function renderCatalog(catalog,registry,manifest=[],options={}){
   const counts=new Map();for(const x of entries)if(x.brand!=='匿名')counts.set(x.brand,(counts.get(x.brand)||0)+1);
   const eligible=[...counts].filter(([,n])=>n>=2).map(([b])=>b).sort();
   const pages=new Map();
-  for(const key of Object.keys(collections))pages.set(key+'/index.html',listing(key,entries.filter(x=>x.collection===key),eligible));
+  for(const key of Object.keys(collections))pages.set(key+'/index.html',listing(key,entries,eligible));
   for(const x of entries){
     pages.set(route(x).slice(1)+'index.html',detail(x,registry,entries,manifest));
     if(x.id!=='xk-shop')continue;

@@ -104,7 +104,7 @@ try {
     await writeFile(join(target,'index.html'),demoReturnPage(slug,sharedStyle));
   }
   const cards = renderGallery(sites);
-  await writeFile(join(staging, 'index.html'), template.replace('/* SHARED SHOWCASE CSS */', sharedStyle).replace('<!-- COLLECTIONS -->', collectionNav()).replace('<!-- SHOWCASES -->', cards).replace('<!-- OFFICIAL RETURN -->', officialReturnNav()));
+  await writeFile(join(staging, 'index.html'), template.replace('/* SHARED SHOWCASE CSS */', sharedStyle).replace('<!-- COLLECTIONS -->', collectionNav(catalog.entries)).replace('<!-- SHOWCASES -->', cards).replace('<!-- OFFICIAL RETURN -->', officialReturnNav()));
   await writeFile(join(staging, 'robots.txt'), buildRobots());
   await writeFile(join(staging, '404.html'), renderNotFound(sites));
   await writeFile(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
