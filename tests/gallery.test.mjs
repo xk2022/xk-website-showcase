@@ -296,16 +296,42 @@ test('LP service headline and subtitle appear before its cards only in type view
 });
 
 
-test('five service descriptions follow the same heading pattern, with an honest empty AI state', () => {
-  const rows = ['lp', 'brand', 'corp', 'app'].map(type => ({ ...app, slug: type+'-case', repository: 'xk2022/xk-'+type+'-case' }));
-  const html = renderGallery(rows);
-  const labels = ['LP｜快速轉換頁', 'BRAND｜品牌形象網站', 'CORP｜企業商務官網', 'APP｜專屬行動應用', 'AI｜智慧應用解決方案'];
-  assert.ok(labels.every((label, i) => html.includes(label) && (!i || html.indexOf(label) > html.indexOf(labels[i-1]))));
-  assert.equal((html.match(/class="group-lead"/g) || []).length, 5);
-  assert.match(html, /AI｜智慧應用解決方案 <small class="count">0 件/);
-  assert.match(html, /展示案例籌備中/);
-  assert.match(html, /全站 4 件展示作品/);
-  const withAI = renderGallery([...rows, { ...app, slug: 'ai-case', repository: 'xk2022/xk-ai-case' }]);
-  assert.match(withAI, /AI｜智慧應用解決方案 <small class="count">1 件/);
-  assert.doesNotMatch(withAI, /展示案例籌備中/);
+const typeTitles = [
+  'LP｜快速轉換頁', 'BRAND｜品牌形象網站', 'CORP｜企業商務官網',
+  'SHOP｜品牌購物商城', 'APP｜專屬行動應用', 'AI｜智慧應用解決方案',
+];
+
+function typeGroups(html) {
+  const [view] = html.split('<div class="type-view">')[1].split('</div><div class="brand-view">');
+  const headings = [...view.matchAll(/<h2>([^<]+) <small class="count">([0-9]+) 件<\/small><\/h2>/g)];
+  assert.equal(headings.length, view.split('<section class="group">').length - 1);
+  assert.doesNotMatch(view, /展示案例籌備中。/);
+  return headings.map(([, title, count]) => [title, Number(count)]);
+}
+
+test('listed gallery groups preserve service headings, counts and order', async () => {
+  const sites = JSON.parse(await readFile(new URL('../config/showcases.json', import.meta.url), 'utf8'));
+  const html = renderGallery(sites);
+  assert.deepEqual(typeGroups(html), [12, 4, 1, 1, 5].map((count, i) => [typeTitles[i], count]));
+  assert.equal(html.split('class="group-lead"').length - 1, 4);
+  assert.match(html, /全站 23 件展示作品/);
+});
+
+test('each group disappears when unlisted and returns in order with one listed case', () => {
+  assert.deepEqual(typeGroups(renderGallery([])), []);
+  const rows = ['lp', 'brand', 'corp', 'shop', 'app', 'ai'].map(type => ({
+    ...app, slug: type+'-case', repository: 'xk2022/xk-'+type+'-case',
+  }));
+  const all = typeTitles.map(title => [title, 1]);
+  for (const [i, row] of rows.entries()) {
+    const sites = rows.map(site => site === row ? { ...site, listed: false } : site);
+    const expected = all.filter((_, index) => index !== i);
+    assert.deepEqual(typeGroups(renderGallery(sites)), expected);
+    sites.push(row);
+    const html = renderGallery(sites);
+    assert.deepEqual(typeGroups(html), all);
+    assert.equal(html.split('class="group-lead"').length - 1, 5);
+    sites.pop();
+    assert.deepEqual(typeGroups(renderGallery(sites)), expected);
+  }
 });
