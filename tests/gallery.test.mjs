@@ -1,9 +1,43 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
+import { collections, renderCatalog } from '../scripts/catalog-pages.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { renderCards, renderGallery, validateSites, validateExport, buildRobots, origin } from '../scripts/static-export.mjs';
+
+test('V2 brand assets match the approved SHA-256 digests', async () => {
+  const hashes = {
+    'xk-logo-primary.svg': '07f3337afa0c98c2f52e03d58b509b33bda2ae3e516ec624bff2f6c5a4294493',
+    'icon.svg': '907e70b98a09b3a651be6f1404200e3d41dbb7b949636011a038e1286bd634c2',
+    'favicon.ico': 'c8c7b5500d4f86a288ff7d9d68aefe3ae1043c5c404445f875131b087b79b122',
+    'apple-icon.png': 'c700657365722937df220c9180908c2d4a010b4594895af23ec79ad388faf966',
+  };
+  for (const [name, expected] of Object.entries(hashes)) {
+    const bytes = await readFile(new URL('../src/brand/v2/' + name, import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, name);
+  }
+});
+
+test('only the home and collection listings link V2 icons', async () => {
+  const home = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.match(home, /<header[^>]*>\s*<img [^>]*src="\/_brand\/v2\/xk-logo-primary\.svg" alt="XK SYSTEM" width="2198" height="480"/);
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/catalog.synthetic.json', import.meta.url), 'utf8'));
+  const pages = renderCatalog(fixture, [], [], { fixture: true });
+  const listings = Object.keys(collections).map(key => key + '/index.html');
+  for (const html of [home, ...listings.map(path => pages.get(path))]) {
+    const head = html.split('</head>')[0];
+    for (const link of [
+      '<link rel="icon" type="image/svg+xml" href="/_brand/v2/icon.svg">',
+      '<link rel="icon" type="image/x-icon" href="/_brand/v2/favicon.ico">',
+      '<link rel="apple-touch-icon" href="/_brand/v2/apple-icon.png">'
+    ]) assert.ok(head.includes(link), link);
+  }
+  for (const [path, html] of pages) {
+    if (!listings.includes(path)) assert.ok(!html.includes('/_brand/v2/'), path);
+  }
+});
 
 const app = { slug: 'app-preview', name: 'APP preview', category: 'APP', repository: 'xk2022/xk-app-preview', ref: 'main', framework: 'screen', indexable: false };
 
