@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { validateReleaseConfiguration } from './release-gate.mjs';
-import { origin as defaultOrigin, validateSites, transportRoutes, shengfengyangRoutes, ruiCafeRoutes, assertTransportPage, assertTransportSitemap } from './static-export.mjs';
+import { origin as defaultOrigin, hasNoindex, sha256, buildRobots, validateSites, transportRoutes, shengfengyangRoutes, ruiCafeRoutes, assertTransportPage, assertTransportSitemap } from './static-export.mjs';
 
 const shaPattern = /^[a-f0-9]{40}$/;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -56,14 +56,6 @@ function assertBrandSocial(html, base) {
   return expectedImage;
 }
 
-function assertNoindex(html, url) {
-  const robots = tags(html, 'meta').filter(tag => tag.name?.toLowerCase() === 'robots');
-  if (!robots.length || robots.some(tag => {
-    const tokens = (tag.content || '').toLowerCase().split(/[\s,]+/);
-    return !tokens.includes('noindex') || !tokens.includes('nofollow') || tokens.includes('index') || tokens.includes('follow');
-  })) throw new Error(`Missing noindex,nofollow: ${url}`);
-}
-
 function sourceSet(value) {
   if (!value || value.startsWith('data:')) return [];
   return value.split(',').map(item => item.trim().split(/\s+/)[0]).filter(Boolean);
@@ -113,11 +105,20 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
   };
   const published = await (await request('/manifest.json')).json();
   assertManifest(published, manifest);
-  const index = await (await request('/')).text();
+  // The Hub inventory also covers 404s, catalog pages and routes absent from sitemaps.
+  const checked = new Map();
+  const readPage = async path => {
+    const bytes = Buffer.from(await (await request(path)).arrayBuffer());
+    const html = bytes.toString('utf8');
+    if (!hasNoindex(html)) throw new Error(`Missing noindex,nofollow: ${path}`);
+    checked.set(new URL(path, base).pathname, sha256(bytes));
+    return html;
+  };
+  const index = await readPage('/');
   const hubLinks = new Set(tags(index, 'a').map(tag => tag.href).filter(Boolean).map(href => new URL(href, `${base}/`).href));
   const galleryImages = new Set(tags(index, 'img').map(tag => tag.src).filter(Boolean).map(src => new URL(src, `${base}/`).href));
   const robots = await (await request('/robots.txt')).text();
-  const robotLines = new Set(robots.split(/\r?\n/).map(line => line.trim()));
+  if (robots.replace(/\r\n/g, '\n').trimEnd() !== buildRobots().trimEnd()) throw new Error('Incorrect Hub robots.txt policy');
 
   const verifyAsset = async (raw, pageUrl, site) => {
     if (!raw || /^(?:data:|blob:|#)/i.test(raw)) return;
@@ -149,11 +150,9 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
     if (galleryImages.has(`${home}_showcase-preview.jpg`)) await verifyAsset(`${home}_showcase-preview.jpg`, home, site);
     const pages = new Set([home]);
     if (site.indexable === false) {
-      if (!robotLines.has(`Disallow: /${site.slug}/`) || robotLines.has(`Sitemap: ${home}sitemap.xml`)) throw new Error(`Incorrect proposal robots policy: ${site.slug}`);
       const sitemap = await request(`${home}sitemap.xml`, { allowMissing: true });
       if (sitemap.status !== 404) throw new Error(`Non-indexable proposal exposes sitemap.xml: ${site.slug}`);
     } else {
-      if (!robotLines.has(`Sitemap: ${home}sitemap.xml`)) throw new Error(`Missing sitemap robots reference: ${site.slug}`);
       const sitemap = await (await request(`${home}sitemap.xml`)).text();
       if (site.slug === 'truck-transport') assertTransportSitemap(sitemap, base);
       for (const [, value] of sitemap.matchAll(/<loc\b[^>]*>(.*?)<\/loc>/gs)) {
@@ -184,7 +183,7 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
       }
     }
     for (const url of pages) {
-      const html = await (await request(url)).text();
+      const html = await readPage(url);
       assertCanonical(html, url);
       // Vite proposals may render their heading in JavaScript; Brand pages are static HTML.
       if (site.slug === 'hongjia-brand' && [...html.matchAll(/<h1\b/gi)].length !== 1) throw new Error(`Brand page must have one H1: ${url}`);
@@ -193,7 +192,6 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
         const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
         if (headings.length !== 1 || !headings[0][1].replace(/<[^>]*>/g, '').trim()) throw new Error(`${name} page must have one nonempty H1: ${url}`);
       }
-      if (site.indexable === false) assertNoindex(html, url);
       if (site.slug === 'hongjia-brand') await verifyAsset(assertBrandSocial(html, base), url, site);
       if (site.slug === 'truck-transport') {
         for (const asset of assertTransportPage(html, url, base)) await verifyAsset(asset, url, site);
@@ -202,7 +200,23 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
       pagesChecked++;
     }
   }
-  return { sites: sites.length, pages: pagesChecked, assets: visitedAssets.size, requests };
+  const audit = await (await request('/robots-audit.json')).json();
+  if (!Array.isArray(audit)) throw new Error('Invalid Hub robots audit');
+  const paths = new Set();
+  const digest = /^[a-f0-9]{64}$/;
+  for (const { path, before, after } of audit) {
+    if (typeof path !== 'string' || !/^\/(?!\/)(?:.*(?:\/|\.html?))?$/i.test(path) ||
+        new URL(path, base).pathname !== path || paths.has(path) || !digest.test(before) || !digest.test(after)) {
+      throw new Error(`Invalid Hub robots audit entry: ${path}`);
+    }
+    paths.add(path);
+    if (!checked.has(path)) await readPage(path);
+    if (checked.get(path) !== after) throw new Error(`Hub HTML SHA-256 mismatch: ${path}`);
+  }
+  for (const path of ['/404.html', ...checked.keys()]) {
+    if (!paths.has(path)) throw new Error(`Missing Hub robots audit entry: ${path}`);
+  }
+  return { sites: sites.length, pages: pagesChecked, htmlPages: checked.size, assets: visitedAssets.size, requests };
 }
 
 export async function verifyWithRetries(options, { attempts = 12, delayMs = 15000, sleepImpl = sleep, onRetry = message => console.warn(message) } = {}) {
@@ -223,5 +237,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const plan = JSON.parse(await readFile(process.argv[2], 'utf8'));
   const sites = Array.isArray(plan) ? plan : plan.sites;
   const result = await verifyWithRetries({ sites, origin: process.env.SHOWCASE_ORIGIN || defaultOrigin });
-  console.log(`Verified publication: ${result.sites} sites, ${result.pages} pages, ${result.assets} assets`);
+  console.log(`Verified publication: ${result.sites} sites, ${result.htmlPages} HTML pages, ${result.assets} assets`);
 }

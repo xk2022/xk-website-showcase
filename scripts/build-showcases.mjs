@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { validateSites, validateExport, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
+import { validateSites, validateExport, enforceHubRobots, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
 import { readStageLedger, validateStageReleases } from './stage-releases.mjs';
 import { collectionNav, sharedStyle, writeCatalogPages } from './catalog-pages.mjs';
 import { capturePreview } from './capture-preview.mjs';
@@ -105,10 +105,13 @@ try {
   }
   const cards = renderGallery(sites);
   await writeFile(join(staging, 'index.html'), template.replace('/* SHARED SHOWCASE CSS */', sharedStyle).replace('<!-- COLLECTIONS -->', collectionNav()).replace('<!-- SHOWCASES -->', cards).replace('<!-- OFFICIAL RETURN -->', officialReturnNav()));
-  await writeFile(join(staging, 'robots.txt'), buildRobots(sites));
+  await writeFile(join(staging, 'robots.txt'), buildRobots());
   await writeFile(join(staging, '404.html'), renderNotFound(sites));
   await writeFile(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   await writeFile(join(staging, '.nojekyll'), '');
+  // All source archives and exports have passed validation before Hub edits.
+  const audit = await enforceHubRobots(staging);
+  await writeFile(join(staging, 'robots-audit.json'), JSON.stringify(audit, null, 2) + '\n');
   await rm(output, { recursive: true, force: true });
   await cp(staging, output, { recursive: true });
 } finally {
