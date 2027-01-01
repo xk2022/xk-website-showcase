@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertManifest, verifyPublication, verifyWithRetries } from '../scripts/verify-publication.mjs';
 import { shengfengyangRoutes, ruiCafeRoutes } from '../scripts/static-export.mjs';
 
+// These fixtures model historical publications before the withdrawal list.
+const historical = { withdrawals: { slugs: [] } };
 const origin = 'https://showcase.example.test';
 const sha = 'a'.repeat(40);
 const sites = [
@@ -13,7 +16,20 @@ const sites = [
 ];
 const manifest = sites.map(({ slug, repository, sha: sourceSha }) => ({ slug, repository, sha: sourceSha }));
 
-function page(slug, route = '', robots = '') {
+const robotsMeta = '<meta name="robots" content="noindex,nofollow">';
+const robotsText = 'User-agent: *\nAllow: /\n';
+
+function auditFile(files) {
+  const rows = [];
+  for (const [path, { body, type }] of files) {
+    if (type !== 'text/html') continue;
+    const hash = createHash('sha256').update(body).digest('hex');
+    rows.push({ path, before: hash, after: hash });
+  }
+  return { body: JSON.stringify(rows), type: 'application/json' };
+}
+
+function page(slug, route = '', robots = robotsMeta) {
   const social = slug === 'hongjia-brand' ? `<meta property="og:image" content="${origin}/hongjia-brand/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/hongjia-brand/social-card.png">` : '';
   const transportSocial = slug === 'truck-transport' ? `<meta property="og:url" content="${origin}/truck-transport/${route}"><meta property="og:image" content="${origin}/truck-transport/images/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/truck-transport/images/social-card.jpg">` : '';
   const icon = slug === 'truck-transport' ? `/${slug}/favicon.svg` : `/${slug}/assets/icon.svg`;
@@ -24,11 +40,11 @@ function fixture() {
   const files = new Map();
   const put = (path, body, type = 'text/html') => files.set(path, { body, type });
   put('/manifest.json', JSON.stringify(manifest), 'application/json');
-  put('/', '<a href="./hongjia-brand/">Brand</a><a href="/existing/">Existing</a><a href="/truck-transport/">Transport</a>');
-  put('/robots.txt', `User-agent: *\nSitemap: ${origin}/hongjia-brand/sitemap.xml\nSitemap: ${origin}/existing/sitemap.xml\nSitemap: ${origin}/truck-transport/sitemap.xml\nDisallow: /proposal/\n`, 'text/plain');
+  put('/', robotsMeta + '<a href="./hongjia-brand/">Brand</a><a href="/existing/">Existing</a><a href="/truck-transport/">Transport</a>');
+  put('/robots.txt', robotsText, 'text/plain');
   for (const site of sites) {
     const paths = site.slug === 'hongjia-brand' ? ['', 'brand/', 'gifting/', 'journal/'] : site.slug === 'truck-transport' ? ['', 'services/', 'shipping-guide/', 'about/', 'inquiry/'] : [''];
-    for (const path of paths) put(`/${site.slug}/${path}`, page(site.slug, path, site.indexable === false || site.slug === 'truck-transport' ? '<meta name="robots" content="noindex,nofollow">' : ''));
+    for (const path of paths) put(`/${site.slug}/${path}`, page(site.slug, path));
     if (site.slug === 'hongjia-brand') put(`/${site.slug}/social-card.png`, 'social image bytes', 'image/png');
     if (site.slug === 'truck-transport') {
       put('/truck-transport/images/social-card.jpg', 'social image bytes', 'image/jpeg');
@@ -42,31 +58,32 @@ function fixture() {
     put(`/${site.slug}/assets/icon.svg`, '<svg/>', 'image/svg+xml');
     put(`/${site.slug}/assets/font.woff2`, 'font bytes', 'font/woff2');
   }
+  put('/404.html', robotsMeta);
   const requests = [];
   const fetchImpl = async (input, options) => {
     const url = new URL(input);
     requests.push({ url, options });
-    const file = files.get(url.pathname);
+    const file = files.get(url.pathname) ?? (url.pathname === '/robots-audit.json' ? auditFile(files) : undefined);
     return new Response(file?.body || 'Not found', { status: file?.status || (file ? 200 : 404), headers: { 'content-type': file?.type || 'text/plain' } });
   };
   return { files, put, requests, fetchImpl };
 }
 
-function verify(data) { return verifyPublication({ sites, manifest, origin, fetchImpl: data.fetchImpl, verificationId: 'test-release' }); }
+function verify(data) { return verifyPublication({ ...historical, sites, manifest, origin, fetchImpl: data.fetchImpl, verificationId: 'test-release' }); }
 
 function yuanGuangFixture() {
   const site = { slug: 'yuan-guang-pcb', repository: 'xk2022/xk-brand-yuan-guang-pcb', ref: sha, sha, framework: 'vite', status: 'proposal', listed: true, indexable: false };
   const data = fixture();
   data.put('/manifest.json', JSON.stringify([{ slug: site.slug, repository: site.repository, sha }]), 'application/json');
-  data.put('/', '<a href="./yuan-guang-pcb/">元廣科技｜非官方概念提案</a>');
-  data.put('/robots.txt', 'User-agent: *\nDisallow: /yuan-guang-pcb/\n', 'text/plain');
+  data.put('/', robotsMeta + '<a href="./yuan-guang-pcb/">元廣科技｜非官方概念提案</a>');
+  data.put('/robots.txt', robotsText, 'text/plain');
   for (const language of ['', 'en/']) {
     for (const route of ['', 'about/', 'products/', 'manufacturing/', 'quality/', 'careers/', 'contact/', '404.html']) {
       // No runtime assets are needed to exercise the public route/metadata gate.
       data.put(`/yuan-guang-pcb/${language}${route}`, `<link rel="canonical" href="${origin}/yuan-guang-pcb/${language}${route}"><meta name="robots" content="noindex,nofollow">`);
     }
   }
-  return { ...data, verify: () => verifyPublication({ sites: [site], origin, fetchImpl: data.fetchImpl }) };
+  return { ...data, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl: data.fetchImpl }) };
 }
 
 test('listed Yuan-Guang proposal verifies seven pages and an error page in both languages without a sitemap', async () => {
@@ -149,7 +166,7 @@ test('default publication manifest retains a registered artifact and rejects sam
   const artifactManifest = manifest.map(entry => entry.slug === 'truck-transport' ? transportArtifactRow : entry);
   const data = fixture();
   data.put('/manifest.json', JSON.stringify(artifactManifest), 'application/json');
-  const verifyDefault = () => verifyPublication({ sites: artifactSites, origin, fetchImpl: data.fetchImpl });
+  const verifyDefault = () => verifyPublication({ ...historical, sites: artifactSites, origin, fetchImpl: data.fetchImpl });
   const result = await verifyDefault();
   assert.equal(result.pages, 11);
   for (const [key, value] of [
@@ -205,13 +222,13 @@ test('wrong nested canonical or duplicate Brand H1 fails verification', async ()
 
 test('proposal indexing and visibility cannot silently change in the public export', async () => {
   const data = fixture();
-  data.put('/proposal/', page('proposal'));
+  data.put('/proposal/', page('proposal', '', ''));
   await assert.rejects(verify(data), /Missing noindex,nofollow/);
   data.put('/proposal/', page('proposal', '', '<meta name="robots" content="noindex,nofollow">'));
   data.put('/proposal/sitemap.xml', '<urlset/>', 'application/xml');
   await assert.rejects(verify(data), /proposal exposes sitemap/);
   data.files.delete('/proposal/sitemap.xml');
-  data.put('/', '<a href="./hongjia-brand/">Brand</a><a href="./existing/">Existing</a><a href="./truck-transport/">Transport</a><a href="./proposal/">Proposal</a>');
+  data.put('/', robotsMeta + '<a href="./hongjia-brand/">Brand</a><a href="./existing/">Existing</a><a href="./truck-transport/">Transport</a><a href="./proposal/">Proposal</a>');
   await assert.rejects(verify(data), /card visibility/);
 });
 
@@ -256,7 +273,7 @@ test('bounded retries recover from a stale manifest without disabling certificat
     return data.fetchImpl(url, options);
   };
   const waits = [];
-  const result = await verifyWithRetries({ sites, origin, fetchImpl: delayedFetch }, { attempts: 2, delayMs: 5, sleepImpl: async ms => waits.push(ms), onRetry: () => {} });
+  const result = await verifyWithRetries({ ...historical, sites, origin, fetchImpl: delayedFetch }, { attempts: 2, delayMs: 5, sleepImpl: async ms => waits.push(ms), onRetry: () => {} });
   assert.equal(result.pages, 11);
   assert.equal(manifestRequests, 2);
   assert.deepEqual(waits, [5]);
@@ -265,7 +282,7 @@ test('bounded retries recover from a stale manifest without disabling certificat
 test('verification gives up after a bounded number of cache misses and rejects unbounded configuration', async () => {
   let attempts = 0;
   const staleFetch = async () => { attempts++; return new Response('[]'); };
-  await assert.rejects(verifyWithRetries({ sites, origin, fetchImpl: staleFetch }, { attempts: 2, delayMs: 0, sleepImpl: async () => {}, onRetry: () => {} }), /failed after 2 attempts/);
+  await assert.rejects(verifyWithRetries({ ...historical, sites, origin, fetchImpl: staleFetch }, { attempts: 2, delayMs: 0, sleepImpl: async () => {}, onRetry: () => {} }), /failed after 2 attempts/);
   assert.equal(attempts, 2);
   await assert.rejects(verifyWithRetries({ sites }, { attempts: 0 }), /Invalid bounded/);
 });
@@ -327,8 +344,8 @@ function shengfengyangFixture() {
   const files = new Map();
   const put = (path, body, type = 'text/html') => files.set(path, { body, type });
   put('/manifest.json', JSON.stringify([{ slug: site.slug, repository: site.repository, sha }]), 'application/json');
-  put('/', '<h1>Showcase Hub</h1>');
-  put('/robots.txt', 'User-agent: *\nAllow: /\nDisallow: /shengfengyang/\n', 'text/plain');
+  put('/', robotsMeta + '<h1>Showcase Hub</h1>');
+  put('/robots.txt', robotsText, 'text/plain');
   for (const route of shengfengyangRoutes) put(`/shengfengyang/${route}`, page(site.slug, route, '<meta name="robots" content="noindex,nofollow">'));
   put('/shengfengyang/assets/site.css', '@font-face{src:url("font.woff2")}', 'text/css');
   put('/shengfengyang/assets/site.js', '/* javascript */', 'text/javascript');
@@ -338,14 +355,15 @@ function shengfengyangFixture() {
   const deepRoute = '/shengfengyang/products/swordfish-floss/';
   put(deepRoute, page(site.slug, 'products/swordfish-floss/', '<meta name="robots" content="noindex,nofollow">') + '<img src="/shengfengyang/assets/detail-only.webp">');
   put('/shengfengyang/assets/detail-only.webp', 'detail image bytes', 'image/webp');
+  put('/404.html', robotsMeta);
   const requests = [];
   const fetchImpl = async input => {
     const url = new URL(input);
     requests.push(url.pathname);
-    const file = files.get(url.pathname);
+    const file = files.get(url.pathname) ?? (url.pathname === '/robots-audit.json' ? auditFile(files) : undefined);
     return new Response(file?.body || 'Not found', { status: file ? 200 : 404, headers: { 'content-type': file?.type || 'text/plain' } });
   };
-  return { files, put, requests, deepRoute, verify: () => verifyPublication({ sites: [site], origin, fetchImpl }) };
+  return { files, put, requests, deepRoute, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl }) };
 }
 
 test('Shengfengyang proposal verifies all 20 explicit routes without a sitemap or gallery card', async () => {
@@ -390,8 +408,8 @@ function ruiCafeFixture() {
   const files = new Map();
   const put = (path, body, type = 'text/html') => files.set(path, { body, type });
   put('/manifest.json', JSON.stringify([{ slug: site.slug, repository: site.repository, sha }]), 'application/json');
-  put('/', '<a href="./rui-cafe/">蕋咖啡 Rui Café｜非官方品牌網站提案</a>');
-  put('/robots.txt', 'User-agent: *\nAllow: /\nDisallow: /rui-cafe/\n', 'text/plain');
+  put('/', robotsMeta + '<a href="./rui-cafe/">蕋咖啡 Rui Café｜非官方品牌網站提案</a>');
+  put('/robots.txt', robotsText, 'text/plain');
   for (const route of ruiCafeRoutes) put(`/rui-cafe/${route}`, page(site.slug, route, '<meta name="robots" content="noindex,nofollow">'));
   put('/rui-cafe/assets/site.css', '@font-face{src:url("font.woff2")}', 'text/css');
   put('/rui-cafe/assets/site.js', '/* browser asset */', 'text/javascript');
@@ -400,14 +418,15 @@ function ruiCafeFixture() {
   put('/rui-cafe/assets/font.woff2', 'font bytes', 'font/woff2');
   put('/rui-cafe/visit/', page(site.slug, 'visit/', '<meta name="robots" content="noindex,nofollow">') + '<img src="/rui-cafe/assets/visit-only.webp">');
   put('/rui-cafe/assets/visit-only.webp', 'visit image bytes', 'image/webp');
+  put('/404.html', robotsMeta);
   const requests = [];
   const fetchImpl = async input => {
     const url = new URL(input);
     requests.push(url.pathname);
-    const file = files.get(url.pathname);
+    const file = files.get(url.pathname) ?? (url.pathname === '/robots-audit.json' ? auditFile(files) : undefined);
     return new Response(file?.body || 'Not found', { status: file ? 200 : 404, headers: { 'content-type': file?.type || 'text/plain' } });
   };
-  return { files, put, requests, verify: () => verifyPublication({ sites: [site], origin, fetchImpl }) };
+  return { files, put, requests, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl }) };
 }
 
 test('listed Rui Café proposal verifies all seven routes and nested assets while keeping noindex and no sitemap', async () => {
@@ -450,14 +469,53 @@ test('Rui Café deep pages enforce their own canonical, noindex and one nonempty
   }
 });
 
-test('Rui Café remains listed as a proposal but cannot expose a sitemap or lose its robots block', async () => {
+test('Rui Café remains listed as a proposal but cannot expose a sitemap or add a robots block', async () => {
   const hidden = ruiCafeFixture();
-  hidden.put('/', '<h1>No café card</h1>');
+  hidden.put('/', robotsMeta + '<h1>No café card</h1>');
   await assert.rejects(hidden.verify(), /Incorrect showcase card visibility: rui-cafe/);
   const sitemap = ruiCafeFixture();
   sitemap.put('/rui-cafe/sitemap.xml', '<urlset/>', 'application/xml');
   await assert.rejects(sitemap.verify(), /Non-indexable proposal exposes sitemap/);
   const robots = ruiCafeFixture();
-  robots.put('/robots.txt', 'User-agent: *\nAllow: /\n', 'text/plain');
-  await assert.rejects(robots.verify(), /Incorrect proposal robots policy/);
+  robots.put('/robots.txt', robotsText + 'Disallow: /rui-cafe/\n', 'text/plain');
+  await assert.rejects(robots.verify(), /Incorrect Hub robots.txt policy/);
+});
+
+test('Hub rejects extra crawler rules and missing Allow', async () => {
+  for (const body of ['User-agent: *\n', robotsText + 'Sitemap: ' + origin + '/existing/sitemap.xml', robotsText + 'Allow: /']) {
+    const data = fixture();
+    data.put('/robots.txt', body, 'text/plain');
+    await assert.rejects(verify(data), /robots\.txt/);
+  }
+});
+
+test('Hub checks combined robots and hashes on every audited page', async () => {
+  const data = fixture();
+  data.put('/catalog/', '<meta name=robots content=noindex><meta name=robots content=nofollow>');
+  const rows = JSON.parse(auditFile(data.files).body);
+  rows.find(row => row.path === '/catalog/').before = 'a'.repeat(64);
+  data.put('/robots-audit.json', JSON.stringify(rows), 'application/json');
+  assert.equal((await verify(data)).htmlPages, rows.length);
+  data.put('/catalog/', robotsMeta + 'modified');
+  await assert.rejects(verify(data), /SHA-256 mismatch/);
+  for (const path of ['/', '/existing/', '/proposal/', '/404.html', '/catalog/']) {
+    const bad = fixture();
+    bad.put(path, (bad.files.get(path)?.body ?? robotsMeta) + '<meta name=robots content=index>');
+    await assert.rejects(verify(bad), /Missing noindex,nofollow/);
+  }
+});
+
+test('Hub rejects incomplete, malformed and duplicate audit records', async () => {
+  const rows = JSON.parse(auditFile(fixture().files).body);
+  for (const invalid of [
+    rows.filter(row => row.path !== '/404.html'),
+    rows.filter(row => row.path !== '/existing/'),
+    [...rows, rows[0]],
+    [...rows, { ...rows[0], path: '//external.invalid/' }],
+    rows.map(row => ({ ...row, before: 'invalid' })),
+  ]) {
+    const data = fixture();
+    data.put('/robots-audit.json', JSON.stringify(invalid), 'application/json');
+    await assert.rejects(verify(data), /robots audit entry/);
+  }
 });

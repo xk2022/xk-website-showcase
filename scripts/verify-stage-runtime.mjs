@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { isWithdrawn } from './withdrawn-showcases.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -15,9 +15,16 @@ const base=server?.url||origin;
 let browser;
 try{
  const manifest=await (await fetch(base+'/manifest.json',{cache:'no-store'})).json();
- browser=await chromium.launch();
  for(const r of ledger.releases)for(const role of r.roles){
   const actual=manifest.find(x=>x.slug===role.slug);
+  if (isWithdrawn(role.slug)) {
+   assert.equal(actual, undefined, role.slug);
+   const response = await fetch(base+'/'+role.slug+'/', { redirect:'manual', cache:'no-store' });
+   assert.equal(response.status, 404, role.slug);
+   await response.body?.cancel();
+   continue;
+  }
+  browser ??= await (await import('playwright')).chromium.launch();
   assert.equal(actual?.sha,role.sourceSha);assert.equal(actual?.staticArtifact?.sha256,role.sha256);
   const prefix='/'+role.slug+'/';
   for(const width of [390,1440]){

@@ -367,9 +367,10 @@
     "env": {
       "VITE_SHOWCASE_DEMO": "true"
     },
-    "releaseGate": {
-      "workflow": ".github/workflows/ci.yml",
-      "job": "Frontend quality"
+    "staticArtifact": {
+      "path": "artifacts/a40465207ac8b6e79226cf60961227433df4ccdafc603350b84a766dff8434b2.zip",
+      "sha256": "a40465207ac8b6e79226cf60961227433df4ccdafc603350b84a766dff8434b2",
+      "sourceSha": "01fb1bae59c6b6ec4010ef65524fc32bc9e6a2bf"
     }
   },
   {

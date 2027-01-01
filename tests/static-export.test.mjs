@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runInNewContext } from 'node:vm';
-import { origin, ruiCafeRoutes, validateSites, validateExport, validateLocalReferences, buildRobots, renderCards, renderNotFound } from '../scripts/static-export.mjs';
+import { enforceHubRobots, normalizeRobots, hasNoindex, sha256, origin, ruiCafeRoutes, validateSites, validateExport, validateLocalReferences, buildRobots, renderCards, renderNotFound } from '../scripts/static-export.mjs';
 
 const proposal = { slug: 'yuan-guang-pcb', name: '元廣科技｜概念提案', category: '提案', repository: 'xk2022/xk-brand-yuan-guang-pcb', ref: 'main', framework: 'vite', indexable: false, listed: false };
 const legacy = { slug: 'existing', name: 'Existing', category: 'Brand', repository: 'xk2022/existing', ref: 'main' };
@@ -129,15 +129,16 @@ test('local references reject cross-site, protocol-relative and encoded traversa
 
 test('non-indexable unlisted proposals stay out of cards and sitemap references', () => {
   const sites = [legacy, proposal];
-  assert.match(buildRobots(sites), /Disallow: \/yuan-guang-pcb\//);
-  assert.match(buildRobots(sites), /Sitemap: .*\/existing\/sitemap.xml/);
+  assert.equal(buildRobots(sites), 'User-agent: *\nAllow: /\n');
+  assert.doesNotMatch(buildRobots(sites), /Disallow:|Sitemap:/);
   assert.doesNotMatch(buildRobots(sites), /yuan-guang-pcb\/sitemap/);
   assert.match(renderCards(sites), /Existing/);
   assert.doesNotMatch(renderCards(sites), /yuan-guang-pcb/);
 });
 
 test('root 404 uses a literal whitelisted subsite fallback and preserves only English selection', () => {
-  const page = renderNotFound([legacy, proposal]);
+  const page = renderNotFound([legacy, proposal, {...proposal, slug:'fixture-vite'}]);
+  assert.doesNotMatch(page, /yuan-guang-pcb/);
   assert.match(page, /noindex,nofollow/);
   const code = page.match(/<script>([\s\S]*?)<\/script>/)[1];
   const route = (pathname, search) => {
@@ -145,13 +146,13 @@ test('root 404 uses a literal whitelisted subsite fallback and preserves only En
     runInNewContext(code, { location: { pathname, search, replace: value => { result = value; } }, URLSearchParams });
     return result;
   };
-  assert.equal(route('/yuan-guang-pcb/missing/deep/', '?lang=en&next=https://evil.example'), '/yuan-guang-pcb/en/404.html');
-  assert.equal(route('/yuan-guang-pcb/en/missing/deep/', '?data=secret'), '/yuan-guang-pcb/en/404.html');
-  assert.equal(route('/yuan-guang-pcb/enough/missing/', ''), '/yuan-guang-pcb/404.html');
-  assert.equal(route('/yuan-guang-pcb/missing/', '?lang=zh&data=secret'), '/yuan-guang-pcb/404.html');
+  assert.equal(route('/fixture-vite/missing/deep/', '?lang=en&next=https://evil.example'), '/fixture-vite/en/404.html');
+  assert.equal(route('/fixture-vite/en/missing/deep/', '?data=secret'), '/fixture-vite/en/404.html');
+  assert.equal(route('/fixture-vite/enough/missing/', ''), '/fixture-vite/404.html');
+  assert.equal(route('/fixture-vite/missing/', '?lang=zh&data=secret'), '/fixture-vite/404.html');
   assert.equal(route('/existing/missing/', ''), undefined);
-  assert.equal(route('//evil.example/yuan-guang-pcb/', '?lang=en'), undefined);
-  assert.equal(route('/yuan-guang-pcb-evil/missing/', '?lang=en'), undefined);
+  assert.equal(route('//evil.example/fixture-vite/', '?lang=en'), undefined);
+  assert.equal(route('/fixture-vite-evil/missing/', '?lang=en'), undefined);
 });
 
 
@@ -367,4 +368,46 @@ test('Logistics noindex export rejects a sitemap even when every interactive ass
     await writeFile(join(directory, 'sitemap.xml'), `<urlset><url><loc>${origin}/logistics/</loc></url></urlset>`);
     await assert.rejects(validateExport(directory, logistics), /must not export sitemap/);
   });
+});
+
+test('Hub keeps combined restrictions byte-identical and repairs conflicts only once', () => {
+  const first = '<meta name="robots" content="noindex">';
+  const both = '<meta name="robots" content="noindex, nofollow">';
+  const strict = '<meta name="googlebot" content="noindex,nofollow,noimageindex">';
+  for (const other of [both, "<META CONTENT='NOFOLLOW' NAME=robots>"]) {
+    const html = '<head>' + first + strict + other + '</head>';
+    assert.ok(hasNoindex(html));
+    assert.equal(normalizeRobots(html), html);
+  }
+  const examples = '<!--' + both + '--><script>const tag = \'' + both + '\'</script>';
+  for (const invalid of ['', first, both + '<meta name=robots content=follow>', '<meta content="INDEX,nofollow" name="ROBOTS">' + first]) {
+    const html = '<head>' + strict + invalid + examples + '</head>原文';
+    assert.ok(!hasNoindex(html));
+    const result = normalizeRobots(html);
+    assert.equal(result, '<head>' + both + strict + examples + '</head>原文');
+    assert.equal(normalizeRobots(result), result);
+  }
+});
+
+test('Hub audits nested and unlisted HTML after export without touching sitemap or other bytes', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'hub-robots-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const original = Buffer.concat([Buffer.from('<head></head>展示'), Buffer.from([255])]);
+  const fixed = Buffer.concat([Buffer.from('<head><meta name="robots" content="noindex, nofollow"></head>展示'), Buffer.from([255])]);
+  const slugs = ['carpentry', 'honest', 'march-tangbao', 'hongjia-birdnest', 'yupinyuan-bento', 'hongjia-brand', 'taiyang-logistics', 'unlisted'];
+  for (const slug of slugs) {
+    await mkdir(join(root, slug, 'deep'), { recursive: true });
+    await writeFile(join(root, slug, 'deep/index.html'), original);
+  }
+  await writeFile(join(root, '404.html'), original);
+  await writeFile(join(root, 'index.html'), original);
+  await writeFile(join(root, 'honest/sitemap.xml'), original);
+  const audit = await enforceHubRobots(root);
+  assert.deepEqual(audit.map(x => x.path).sort(), ['/', '/404.html', ...slugs.map(s => '/' + s + '/deep/')].sort());
+  for (const row of audit) {
+    assert.equal(row.before, sha256(original));
+    assert.equal(row.after, sha256(fixed));
+  }
+  assert.deepEqual(await readFile(join(root, 'honest/sitemap.xml')), original);
+  assert.deepEqual(await enforceHubRobots(root), audit.map(row => ({ ...row, before: row.after })));
 });

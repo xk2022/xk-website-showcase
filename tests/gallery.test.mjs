@@ -1,22 +1,59 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
+import { collections, renderCatalog } from '../scripts/catalog-pages.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { renderCards, renderGallery, validateSites, validateExport, buildRobots, origin } from '../scripts/static-export.mjs';
 
+test('V2 brand assets match the approved SHA-256 digests', async () => {
+  const hashes = {
+    'xk-logo-primary.svg': '07f3337afa0c98c2f52e03d58b509b33bda2ae3e516ec624bff2f6c5a4294493',
+    'icon.svg': '907e70b98a09b3a651be6f1404200e3d41dbb7b949636011a038e1286bd634c2',
+    'favicon.ico': 'c8c7b5500d4f86a288ff7d9d68aefe3ae1043c5c404445f875131b087b79b122',
+    'apple-icon.png': 'c700657365722937df220c9180908c2d4a010b4594895af23ec79ad388faf966',
+  };
+  for (const [name, expected] of Object.entries(hashes)) {
+    const bytes = await readFile(new URL('../src/brand/v2/' + name, import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, name);
+  }
+});
+
+test('only the home and collection listings link V2 icons', async () => {
+  const home = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.match(home, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(home, /<header[^>]*>\s*<img [^>]*src="\/_brand\/v2\/xk-logo-primary\.svg" alt="XK SYSTEM" width="2198" height="480"/);
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/catalog.synthetic.json', import.meta.url), 'utf8'));
+  const pages = renderCatalog(fixture, [], [], { fixture: true });
+  const listings = Object.keys(collections).map(key => key + '/index.html');
+  for (const html of [home, ...listings.map(path => pages.get(path))]) {
+    const head = html.split('</head>')[0];
+    for (const link of [
+      '<link rel="icon" type="image/svg+xml" href="/_brand/v2/icon.svg">',
+      '<link rel="icon" type="image/x-icon" href="/_brand/v2/favicon.ico">',
+      '<link rel="apple-touch-icon" href="/_brand/v2/apple-icon.png">'
+    ]) assert.ok(head.includes(link), link);
+  }
+  for (const [path, html] of pages) {
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, path);
+    if (!listings.includes(path)) assert.ok(!html.includes('/_brand/v2/'), path);
+  }
+});
+
 const app = { slug: 'app-preview', name: 'APP preview', category: 'APP', repository: 'xk2022/xk-app-preview', ref: 'main', framework: 'screen', indexable: false };
 
 test('listed concept proposals have a distinct notice and action while remaining excluded from indexing', () => {
   const proposal = { slug: 'yuan-guang-pcb', name: '元廣科技｜概念提案', category: '企業形象概念提案', repository: 'xk2022/xk-brand-yuan-guang-pcb', ref: 'a'.repeat(40), framework: 'vite', status: 'proposal', listed: true, indexable: false };
   validateSites([proposal]);
-  const html = renderGallery([proposal]);
-  assert.match(html, /href="\.\/yuan-guang-pcb\/"/);
-  assert.match(html, /yuan-guang-pcb\/_showcase-preview\.jpg/);
+  assert.doesNotMatch(renderGallery([proposal]), /yuan-guang-pcb/);
+  const html = renderGallery([{ ...proposal, slug: 'fixture-proposal' }]);
+  assert.match(html, /href="\.\/fixture-proposal\/"/);
+  assert.match(html, /fixture-proposal\/_showcase-preview\.jpg/);
   assert.match(html, /概念提案・非官方網站，未代表正式客戶委託。/);
   assert.match(html, /查看概念提案/);
   assert.doesNotMatch(html, /瀏覽展示案例/);
-  assert.match(buildRobots([proposal]), /Disallow: \/yuan-guang-pcb\//);
+  assert.equal(buildRobots([proposal]), 'User-agent: *\nAllow: /\n');
   assert.doesNotMatch(buildRobots([proposal]), /Sitemap:/);
   assert.throws(() => validateSites([{ ...proposal, indexable: true }]), /must remain non-indexable/);
   assert.throws(() => validateSites([{ ...proposal, indexable: undefined }]), /must remain non-indexable/);
@@ -96,7 +133,7 @@ test('the registry puts carpentry first in LP while preserving every other LP re
   const lpSection = html.match(/<section class="group"><header class="group-heading"><div><h2>LP｜[\s\S]*?<\/section>/)?.[0];
   assert.ok(lpSection, 'LP section must exist');
   const renderedSlugs = [...lpSection.matchAll(/<a class="card" href="\.\/([^"/]+)\/"/g)].map(([, slug]) => slug);
-  assert.deepEqual(renderedSlugs, ['carpentry', ...previousOtherLpOrder]);
+  assert.deepEqual(renderedSlugs, ['carpentry', 'qiangang-windows']);
 });
 
 test('brand view requires at least two listed works and does not count hidden works', () => {
@@ -165,7 +202,7 @@ test('legacy apparel repository is a non-indexable APP screenshot, not a separat
   const html = renderGallery([app, apparel]);
   assert.match(html, /APP｜專屬行動應用 <small class="count">2 件/);
   assert.doesNotMatch(html, /XK｜其他網站/);
-  assert.match(buildRobots([apparel]), /Disallow: \/apparel-store\//);
+  assert.equal(buildRobots([apparel]), 'User-agent: *\nAllow: /\n');
   assert.throws(() => validateSites([{ ...apparel, indexable: true }]), /non-indexable/);
 });
 
@@ -199,7 +236,7 @@ test('Logistics Git-built demo is interactive in the APP gallery and remains exc
   assert.doesNotMatch(cards, /查看畫面預覽/);
   assert.match(renderGallery([logisticsDemo]), /APP｜專屬行動應用/);
   const robots = buildRobots([logisticsDemo]);
-  assert.match(robots, /Disallow: \/logistics\//);
+  assert.equal(robots, 'User-agent: *\nAllow: /\n');
   assert.doesNotMatch(robots, /Sitemap:/);
 });
 
@@ -260,16 +297,42 @@ test('LP service headline and subtitle appear before its cards only in type view
 });
 
 
-test('five service descriptions follow the same heading pattern, with an honest empty AI state', () => {
-  const rows = ['lp', 'brand', 'corp', 'app'].map(type => ({ ...app, slug: type+'-case', repository: 'xk2022/xk-'+type+'-case' }));
-  const html = renderGallery(rows);
-  const labels = ['LP｜快速轉換頁', 'BRAND｜品牌形象網站', 'CORP｜企業商務官網', 'APP｜專屬行動應用', 'AI｜智慧應用解決方案'];
-  assert.ok(labels.every((label, i) => html.includes(label) && (!i || html.indexOf(label) > html.indexOf(labels[i-1]))));
-  assert.equal((html.match(/class="group-lead"/g) || []).length, 5);
-  assert.match(html, /AI｜智慧應用解決方案 <small class="count">0 件/);
-  assert.match(html, /展示案例籌備中/);
-  assert.match(html, /全站 4 件展示作品/);
-  const withAI = renderGallery([...rows, { ...app, slug: 'ai-case', repository: 'xk2022/xk-ai-case' }]);
-  assert.match(withAI, /AI｜智慧應用解決方案 <small class="count">1 件/);
-  assert.doesNotMatch(withAI, /展示案例籌備中/);
+const typeTitles = [
+  'LP｜快速轉換頁', 'BRAND｜品牌形象網站', 'CORP｜企業商務官網',
+  'SHOP｜品牌購物商城', 'APP｜專屬行動應用', 'AI｜智慧應用解決方案',
+];
+
+function typeGroups(html) {
+  const [view] = html.split('<div class="type-view">')[1].split('</div><div class="brand-view">');
+  const headings = [...view.matchAll(/<h2>([^<]+) <small class="count">([0-9]+) 件<\/small><\/h2>/g)];
+  assert.equal(headings.length, view.split('<section class="group">').length - 1);
+  assert.doesNotMatch(view, /展示案例籌備中。/);
+  return headings.map(([, title, count]) => [title, Number(count)]);
+}
+
+test('listed gallery groups preserve service headings, counts and order', async () => {
+  const sites = JSON.parse(await readFile(new URL('../config/showcases.json', import.meta.url), 'utf8'));
+  const html = renderGallery(sites);
+  assert.deepEqual(typeGroups(html), [[typeTitles[0], 2], [typeTitles[2], 1], [typeTitles[4], 3]]);
+  assert.equal(html.split('class="group-lead"').length - 1, 3);
+  assert.match(html, /全站 6 件展示作品/);
+});
+
+test('each group disappears when unlisted and returns in order with one listed case', () => {
+  assert.deepEqual(typeGroups(renderGallery([])), []);
+  const rows = ['lp', 'brand', 'corp', 'shop', 'app', 'ai'].map(type => ({
+    ...app, slug: type+'-case', repository: 'xk2022/xk-'+type+'-case',
+  }));
+  const all = typeTitles.map(title => [title, 1]);
+  for (const [i, row] of rows.entries()) {
+    const sites = rows.map(site => site === row ? { ...site, listed: false } : site);
+    const expected = all.filter((_, index) => index !== i);
+    assert.deepEqual(typeGroups(renderGallery(sites)), expected);
+    sites.push(row);
+    const html = renderGallery(sites);
+    assert.deepEqual(typeGroups(html), all);
+    assert.equal(html.split('class="group-lead"').length - 1, 5);
+    sites.pop();
+    assert.deepEqual(typeGroups(renderGallery(sites)), expected);
+  }
 });

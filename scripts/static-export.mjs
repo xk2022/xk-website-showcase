@@ -1,4 +1,6 @@
-import { access, readFile, readdir, stat } from 'node:fs/promises';
+import { isAvailable } from './withdrawn-showcases.mjs';
+import { createHash } from 'node:crypto';
+import { access, writeFile, readFile, readdir, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { validateReleaseConfiguration } from './release-gate.mjs';
 
@@ -17,12 +19,18 @@ export function validateSites(sites) {
     const reviewedRotaract = site.slug === 'rotaract' && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/rotaract-${site.ref.slice(0,7)}-v1/rotaract-static.zip`;
     const ownerDemo = site.slug === 'little-me-owner-demo' && ['xk2022/xk-app-little-me-inventory','xk2022/xk-app-little-me'].includes(site.repository) && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/little-me-owner-demo-${site.ref.slice(0,7)}-v1/little-me-owner-demo-static.zip`;
     const stageDemo = /^xk-shop-m[123]-r[1-9][0-9]*-admin$/.test(site.slug) && site.repository==='xk2022/xk-app-little-me' && site.indexable===false && site.listed===false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha===site.ref && site.staticArtifact?.url===`https://github.com/xk2022/xk-website-showcase/releases/download/${site.slug}/${site.slug}-static.zip`;
-    const logisticsDemo = site.slug === 'logistics' && site.repository === 'xk2022/xk-app-logistics'
-      && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref)
-      && site.env?.VITE_SHOWCASE_DEMO === 'true' && site.staticArtifact === undefined
+    // Keep the old gate shape for synthetic gallery registrations only.
+    // Production preflight always requires the pinned local snapshot.
+    const legacyGate = site.slug === 'logistics' && site.staticArtifact === undefined
+      && site.ref !== '01fb1bae59c6b6ec4010ef65524fc32bc9e6a2bf'
       && site.releaseGate?.workflow === '.github/workflows/ci.yml'
       && site.releaseGate?.job === 'Frontend quality'
       && Object.keys(site.releaseGate).sort().join(',') === 'job,workflow';
+    const logisticsDemo = site.slug === 'logistics' && site.repository === 'xk2022/xk-app-logistics'
+      && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref)
+      && site.framework === 'interactive' && site.env?.VITE_SHOWCASE_DEMO === 'true'
+      && (site.staticArtifact?.path !== undefined || legacyGate);
+    if (site.slug === 'logistics' && !logisticsDemo) throw new Error('Expected approved interactive logistics snapshot');
     if (site.framework === 'interactive' && !ownerDemo && !logisticsDemo && !stageDemo && (site.slug !== 'rotaract' || site.repository !== 'xk2022/xk-app-rotaract' || site.indexable !== false || site.env?.VITE_SHOWCASE_DEMO !== 'true' || (!site.releaseGate && !preservedInteractive && !reviewedRotaract) || !/^[a-f\d]{40}$/i.test(site.ref))) throw new Error('Interactive preview requires an approved pinned demo');
     for (const option of ['indexable', 'listed']) {
       if (site[option] !== undefined && typeof site[option] !== 'boolean') throw new Error(`Invalid ${option}: ${site.slug}`);
@@ -53,11 +61,7 @@ export function assertTransportPage(html, url, base = origin) {
   if (canonical.length !== 1 || canonical[0].href !== url) throw new Error(`Incorrect transport canonical URL: ${url}`);
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
   if (headings.length !== 1 || !headings[0][1].replace(/<[^>]*>/g, '').trim()) throw new Error(`Transport page must have one nonempty H1: ${url}`);
-  const robots = metadata.filter(tag => tag.name?.toLowerCase() === 'robots');
-  if (!robots.length || robots.some(tag => {
-    const tokens = (tag.content || '').toLowerCase().split(/[\s,]+/);
-    return !tokens.includes('noindex') || !tokens.includes('nofollow') || tokens.includes('index') || tokens.includes('follow');
-  })) throw new Error(`Missing transport noindex,nofollow: ${url}`);
+  if (!hasNoindex(html)) throw new Error(`Missing transport noindex,nofollow: ${url}`);
   const image = `${home}images/social-card.jpg`;
   for (const [key, value] of Object.entries({ 'og:url': url, 'og:image': image, 'og:image:width': '1200', 'og:image:height': '630', 'twitter:card': 'summary_large_image', 'twitter:image': image })) {
     const matches = metadata.filter(tag => (tag.property || tag.name)?.toLowerCase() === key);
@@ -80,7 +84,7 @@ async function htmlFiles(directory) {
     if (entry.isSymbolicLink()) throw new Error('Symlinks are not supported in static exports: ' + entry.name);
     const path = join(directory, entry.name);
     if (entry.isDirectory()) files.push(...await htmlFiles(path));
-    else if (entry.isFile() && entry.name.endsWith('.html')) files.push(path);
+    else if (entry.isFile() && /\.html?$/i.test(entry.name)) files.push(path);
   }
   return files;
 }
@@ -172,11 +176,7 @@ export async function validateExport(directory, site) {
       }
     }
     if (site.indexable === false) {
-      const robots = [...content.matchAll(/<meta\b[^>]*>/gi)].map(match => attributes(match[0])).filter(tag => tag.name?.toLowerCase() === 'robots');
-      if (!robots.length || robots.some(tag => {
-        const tokens = (tag.content || '').toLowerCase().split(/[\s,]+/);
-        return !tokens.includes('noindex') || !tokens.includes('nofollow') || tokens.includes('index') || tokens.includes('follow');
-      })) throw new Error(`Missing noindex,nofollow in ${site.slug}/${relative(directory, file)}`);
+      if (!hasNoindex(content)) throw new Error(`Missing noindex,nofollow in ${site.slug}/${relative(directory, file)}`);
     }
   }
   if (site.slug === 'shengfengyang' || site.slug === 'rui-cafe') {
@@ -211,14 +211,71 @@ export async function validateExport(directory, site) {
   }
 }
 
-export function buildRobots(sites) {
-  const blocked = sites.filter(site => site.indexable === false).map(site => `Disallow: /${site.slug}/`);
-  const sitemaps = sites.filter(site => site.indexable !== false).map(site => `Sitemap: ${origin}/${site.slug}/sitemap.xml`);
-  return ['User-agent: *', 'Allow: /', ...blocked, ...sitemaps, ''].join('\n');
+export function buildRobots() {
+  return 'User-agent: *\nAllow: /\n';
+}
+
+// Keep source offsets so even duplicate, compliant tags survive byte for byte.
+function robotsPolicy(html) {
+  const tags = [];
+  const tokens = new Set();
+  let insertAt;
+  // Skip comments, raw text and quoted attributes containing markup examples.
+  const markup = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<[a-z][\w:-]*(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  for (const match of html.matchAll(markup)) {
+    const [tag] = match;
+    if (/^<head[\s>]/i.test(tag)) insertAt ??= match.index + tag.length;
+    if (!/^<meta[\s/>]/i.test(tag)) continue;
+    const attrs = {};
+    for (const [, key, double, single, bare] of tag.matchAll(/\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+      attrs[key.toLowerCase()] = double ?? single ?? bare;
+    }
+    if (attrs.name?.trim().toLowerCase() !== 'robots') continue;
+    tags.push({ start: match.index, end: match.index + tag.length });
+    for (const token of (attrs.content || '').toLowerCase().split(/[\s,]+/)) tokens.add(token);
+  }
+  const valid = tokens.has('noindex') && tokens.has('nofollow') && !tokens.has('index') && !tokens.has('follow');
+  return { tags, valid, insertAt };
+}
+
+export function hasNoindex(html) {
+  return robotsPolicy(html).valid;
+}
+
+export function normalizeRobots(html) {
+  const { tags, valid, insertAt } = robotsPolicy(html);
+  if (valid) return html;
+  const meta = '<meta name="robots" content="noindex, nofollow">';
+  let position = insertAt ?? tags[0]?.start ?? html.match(/^(?:\uFEFF|\xEF\xBB\xBF)?\s*(?:<!doctype[^>]*>\s*)?(?:<html\b[^>]*>)?/i)[0].length;
+  let output = html;
+  for (const { start, end } of tags.reverse()) {
+    if (end <= position) position -= end - start;
+    output = output.slice(0, start) + output.slice(end);
+  }
+  return output.slice(0, position) + meta + output.slice(position);
+}
+
+export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+export async function enforceHubRobots(root) {
+  const audit = [];
+  for (const file of (await htmlFiles(root)).sort()) {
+    const bytes = await readFile(file);
+    // A one-byte mapping preserves non-UTF8 bytes outside the ASCII meta tags.
+    const html = bytes.toString('latin1');
+    const output = normalizeRobots(html);
+    if (!hasNoindex(output)) throw new Error('Invalid Hub robots policy: ' + file);
+    const result = output === html ? bytes : Buffer.from(output, 'latin1');
+    if (result !== bytes) await writeFile(file, result);
+    const path = '/' + relative(root, file).split(sep).map(encodeURIComponent).join('/').replace(/(^|\/)index\.html$/, '$1');
+    const before = sha256(bytes);
+    audit.push({ path, before, after: result === bytes ? before : sha256(result) });
+  }
+  return audit;
 }
 
 export function renderCards(sites) {
-  return sites.filter(site => site.listed !== false).map(site => `<a class="card" href="./${site.slug}/"><img src="./${site.slug}/_showcase-preview.jpg" alt="${escape(site.name)} 首頁截圖" width="960" height="540" loading="lazy"><div class="card-body"><small>${escape(projectType(site))} · ${escape(site.category)}</small><h3>${escape(site.name)}</h3><p>${escape(site.purpose || site.category)}</p>${site.status === 'proposal' ? '<p>概念提案・非官方網站，未代表正式客戶委託。</p>' : ''}<span>${site.status === 'proposal' ? '查看概念提案' : site.framework === 'screen' ? '查看畫面預覽' : site.framework === 'interactive' ? '操作互動展示' : '瀏覽展示案例'} →</span></div></a>`).join('\n');
+  return sites.filter(site => isAvailable(site) && site.listed !== false).map(site => `<a class="card" href="./${site.slug}/"><img src="./${site.slug}/_showcase-preview.jpg" alt="${escape(site.name)} 首頁截圖" width="960" height="540" loading="lazy"><div class="card-body"><small>${escape(projectType(site))} · ${escape(site.category)}</small><h3>${escape(site.name)}</h3><p>${escape(site.purpose || site.category)}</p>${site.status === 'proposal' ? '<p>概念提案・非官方網站，未代表正式客戶委託。</p>' : ''}<span>${site.status === 'proposal' ? '查看概念提案' : site.framework === 'screen' ? '查看畫面預覽' : site.framework === 'interactive' ? '操作互動展示' : '瀏覽展示案例'} →</span></div></a>`).join('\n');
 }
 
 const projectType = site => {
@@ -237,7 +294,7 @@ const typeInfo = {
 };
 
 export function renderGallery(sites) {
-  const visible = sites.filter(site => site.listed !== false);
+  const visible = sites.filter(site => isAvailable(site) && site.listed !== false);
   const types = new Map();
   const brands = new Map();
   for (const site of visible) {
@@ -250,14 +307,13 @@ export function renderGallery(sites) {
   }
   const order = key => Object.keys(typeInfo).includes(key) ? Object.keys(typeInfo).indexOf(key) : 99;
   const section = (title, subtitle, rows, headline) => `<section class="group"><header class="group-heading"><div><h2>${escape(title)} <small class="count">${rows.length} 件</small></h2>${headline ? `<p class="group-lead">${escape(headline)}</p>` : ''}${subtitle ? `<p>${escape(subtitle)}</p>` : ''}</div></header>${rows.length ? `<div class="grid">${renderCards(rows)}</div>` : `<p>展示案例籌備中。</p>`}</section>`;
-  if (!types.has('AI')) types.set('AI', []);
-  const sortedTypes = [...types].sort(([a], [b]) => order(a) - order(b));
+  const sortedTypes = [...types].filter(([, rows]) => rows.length > 0).sort(([a], [b]) => order(a) - order(b));
   const sortedBrands = [...brands].filter(([, rows]) => rows.length >= 2).sort(([, a], [, b]) => b.length - a.length);
   const brandSections = sortedBrands.map(([name, rows]) => section(name, [...new Set(rows.map(projectType))].join(' · '), [...rows].sort((a,b) => order(projectType(a)) - order(projectType(b))))).join('');
   return `<div class="gallery-mode" role="group" aria-label="作品瀏覽方式"><input type="radio" name="gallery-view" id="view-type" checked><input type="radio" name="gallery-view" id="view-brand"><div class="view-controls"><label for="view-type">依網站類型</label><label for="view-brand">依品牌</label><span class="total">全站 ${visible.length} 件展示作品</span></div><div class="type-view">${sortedTypes.map(([key, rows]) => section(`${key}｜${typeInfo[key]?.[0] || '其他網站'}`, typeInfo[key]?.[1], rows, typeInfo[key]?.[2])).join('')}</div><div class="brand-view"><p>僅展示擁有兩件以上作品的品牌（共 ${sortedBrands.length} 個品牌）。</p>${brandSections || '<p>目前尚無符合條件的品牌，請切換至依網站類型查看所有作品。</p>'}</div></div>`;
 }
 
 export function renderNotFound(sites) {
-  const fallbacks = sites.filter(site => site.framework === 'vite').map(site => [`/${site.slug}/`, `/${site.slug}/404.html`, `/${site.slug}/en/404.html`]);
+  const fallbacks = sites.filter(site => isAvailable(site) && site.framework === 'vite').map(site => [`/${site.slug}/`, `/${site.slug}/404.html`, `/${site.slug}/en/404.html`]);
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>找不到頁面｜XK SYSTEM</title></head><body><main><h1>找不到頁面 / Page not found</h1><p>請使用網站導覽返回。Return to the showcase to continue.</p><a href="/">XK SYSTEM Showcase</a></main><script>const fallbacks=${JSON.stringify(fallbacks)};const match=fallbacks.find(([prefix])=>location.pathname.startsWith(prefix));if(match){const english=location.pathname.startsWith(match[0]+'en/')||new URLSearchParams(location.search).get('lang')==='en';location.replace(match[english?2:1]);}</script></body></html>\n`;
 }

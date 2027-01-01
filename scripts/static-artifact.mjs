@@ -1,3 +1,4 @@
+import { readSnapshot, assetHosts } from './public-source-policy.mjs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
@@ -8,14 +9,13 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const maxDownload = 30 * 1024 * 1024;
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
-const assetHosts = new Set(['release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
 
 function validateUrl(value, initial = false) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.port) throw new Error('Unsafe static artifact URL');
   if (url.hostname === 'github.com') {
     if (!/^\/xk2022\/xk-website-showcase\/releases\/download\/[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+\.zip$/.test(url.pathname) || url.search) throw new Error('Unsafe static artifact release URL');
-  } else if (initial || !assetHosts.has(url.hostname)) {
+  } else if (initial || !assetHosts.includes(url.hostname)) {
     throw new Error('Unsafe static artifact redirect host');
   }
   return url;
@@ -139,7 +139,8 @@ export async function materializeStaticArtifact(site, target, { fetchImpl = fetc
   if (!artifact || !/^[a-f0-9]{64}$/.test(artifact.sha256) || !/^[a-f0-9]{40}$/.test(artifact.sourceSha)) throw new Error('Invalid static artifact digest or source SHA');
   const destination = resolve(target);
   await assertAbsent(destination);
-  const bytes = await downloadArtifact(artifact.url, fetchImpl);
+  const local = site.slug === 'logistics' || Object.hasOwn(artifact, 'path');
+  const bytes = local ? readSnapshot(site) : await downloadArtifact(artifact.url, fetchImpl);
   if (createHash('sha256').update(bytes).digest('hex') !== artifact.sha256) throw new Error('Static artifact SHA256 mismatch');
   const temporary = await mkdtemp(join(tmpdir(), 'xk-static-artifact-'));
   let staging;
