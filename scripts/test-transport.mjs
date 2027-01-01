@@ -1,3 +1,4 @@
+import { assertPublicGit } from './public-source-policy.mjs';
 import { createServer } from 'node:http';
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -299,6 +300,7 @@ export async function testTransport({ planPath, dist = 'dist', installBrowsers =
         : `Verified reviewed Kaleidoscope transport ${source.sha}: exact approved ZIP/runtime bytes and fresh Hub brand/metadata/inquiry smoke; private source suite recorded separately, NOT rerun.`);
       return report;
     }
+    assertPublicGit(source.repository);
     await mkdir(checkout);
     preview = await createPreviewServer(dist);
     const environment = transportTestEnvironment(process.env, `${preview.url}/truck-transport/`, join(work, 'npm-cache'));

@@ -14,8 +14,8 @@ const page = '<html><head><meta content="noindex, nofollow" name="robots"></head
 const home = page + retained.map(({ slug }) => '<a href="./' + slug + '/">Demo</a>').join('');
 
 function fixture() {
-  const manifest = retained.map(({ slug, ref, staticArtifact }) => ({
-    slug, sha: ref, staticArtifact: staticArtifact && { sha256: staticArtifact.sha256 },
+  const manifest = retained.map(({ slug, repository, ref, staticArtifact }) => ({
+    slug, repository, sha: ref, staticArtifact: structuredClone(staticArtifact),
   }));
   const files = new Map([['/', home], ['/manifest.json', JSON.stringify(manifest)]]);
   for (const path of ['products', 'clients', 'templates', 'labs', 'products/xk-shop',

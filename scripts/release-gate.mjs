@@ -1,3 +1,4 @@
+import { assertSnapshot } from './public-source-policy.mjs';
 const fullSha = /^[a-f\d]{40}$/i;
 const credentialKey = /(?:TOKEN|SECRET|PASSWORD|AUTHORIZATION|API_KEY|PRIVATE_KEY|ACCESS_KEY)/i;
 const runtimeKeys = new Set(['PATH', 'HOME', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'TZ', 'SystemRoot', 'ComSpec', 'PATHEXT', 'NPM_CONFIG_CACHE', 'npm_config_cache', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_USE_ENV_PROXY']);
@@ -35,6 +36,7 @@ export function validateReleaseConfiguration(site) {
   if (typeof site.ref !== 'string' || !site.ref || site.ref.startsWith('-') || !/^[a-zA-Z\d_./-]+$/.test(site.ref) || site.ref.includes('..')) throw new Error(`Invalid source ref: ${site.slug}`);
   if (site.staticArtifact !== undefined) {
     const artifact = site.staticArtifact;
+    if (site.slug === 'logistics' || (artifact && Object.hasOwn(artifact, 'path'))) return assertSnapshot(site);
     const archiveURL = /^https:\/\/github\.com\/xk2022\/xk-website-showcase\/releases\/download\/[a-zA-Z\d][a-zA-Z\d._-]*\/[a-zA-Z\d][a-zA-Z\d._-]*\.zip$/;
     if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)
       || Object.keys(artifact).sort().join(',') !== 'sha256,sourceSha,url'

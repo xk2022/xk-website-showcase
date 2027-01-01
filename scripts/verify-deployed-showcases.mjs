@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -56,6 +57,10 @@ function checkManifest(data, sites) {
   for (const [slug, entry] of entries) {
     const site = sites.get(slug);
     if (entry.sha !== site.ref) throw new Error(slug + ': SHA mismatch');
+    if (slug === 'logistics' && (!site.staticArtifact?.path || entry.repository !== site.repository ||
+        !isDeepStrictEqual(entry.staticArtifact, site.staticArtifact) || entry.release !== undefined)) {
+      throw new Error('logistics: snapshot identity mismatch');
+    }
     if (site.staticArtifact && entry.staticArtifact?.sha256 !== site.staticArtifact.sha256) {
       throw new Error(slug + ': static artifact SHA-256 mismatch');
     }

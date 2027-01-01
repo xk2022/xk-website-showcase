@@ -18,15 +18,16 @@ function manifestRows(manifest) {
     if (!entry || typeof entry.slug !== 'string' || typeof entry.repository !== 'string' || !shaPattern.test(entry.sha) || slugs.has(entry.slug)) throw new Error('Invalid or duplicate publication manifest entry');
     slugs.add(entry.slug);
     const row = { slug: entry.slug, repository: entry.repository, sha: entry.sha };
+    if (entry.slug === 'logistics' && (!entry.staticArtifact?.path || entry.release !== undefined)) throw new Error('Invalid logistics manifest identity');
     if (entry.staticArtifact !== undefined) {
       try {
-        validateReleaseConfiguration({ slug: entry.slug, ref: entry.sha, staticArtifact: entry.staticArtifact });
+        validateReleaseConfiguration({ slug: entry.slug, repository: entry.repository, ref: entry.sha, staticArtifact: entry.staticArtifact });
       } catch (error) {
         throw new Error(`Invalid publication manifest static artifact: ${entry.slug}`, { cause: error });
       }
-      const { url, sha256, sourceSha } = entry.staticArtifact;
+      const { path, url, sha256, sourceSha } = entry.staticArtifact;
       // Normalize key order, but retain the entire reviewed snapshot identity.
-      row.staticArtifact = { url, sha256, sourceSha };
+      row.staticArtifact = path ? { path, sha256, sourceSha } : { url, sha256, sourceSha };
     }
     return row;
   }).sort((a, b) => a.slug.localeCompare(b.slug));

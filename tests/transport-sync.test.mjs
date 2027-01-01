@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { inspectTransportSync, publishTransportSync, assertSyncCandidate, latestSuccessfulTransport, transportRegistration, transportRepository, transportGate, hubRepository } from '../scripts/transport-sync.mjs';
+import { inspectTransportSync as inspect, publishTransportSync as publish, assertSyncCandidate, latestSuccessfulTransport as latest, transportRegistration, transportRepository, transportGate, hubRepository } from '../scripts/transport-sync.mjs';
 import { sourceEnvironment } from '../scripts/release-gate.mjs';
+
+// Exercise historical sync logic exclusively against the in-memory API.
+const mockSource = repo => assert.equal(repo, transportRepository);
+const inspectTransportSync = (input, request) => inspect(input, request, mockSource);
+const publishTransportSync = (plan, request) => publish(plan, request, mockSource);
+const latestSuccessfulTransport = request => latest(request, mockSource);
 
 const hubSha = 'a'.repeat(40);
 const oldSha = 'b'.repeat(40);
