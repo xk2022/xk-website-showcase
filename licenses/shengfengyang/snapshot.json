@@ -1,0 +1,14 @@
+{
+  "original": {
+    "url": "https://github.com/xk2022/xk-website-showcase/releases/download/shengfengyang-baacd34-v1/shengfengyang-static.zip",
+    "sha256": "985e9b84c9bb6ba53c20830108cc4d317a868ddeff4368c3893361d84c7931dd"
+  },
+  "snapshot": {
+    "path": "artifacts/57ee44cd042137b7edb272444f4ac385e61e527947b9c12a932f1a88ee9c0326.zip",
+    "sha256": "57ee44cd042137b7edb272444f4ac385e61e527947b9c12a932f1a88ee9c0326"
+  },
+  "license": {
+    "path": "_next/static/media/noto-serif-tc-OFL.txt",
+    "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+  }
+}

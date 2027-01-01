@@ -62,7 +62,12 @@ test('render only approved versions and explicit latest; no candidate links',asy
  const l=ledger();approve(l.releases[0]);l.latest='m1-r1';
  const existing=JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../config/showcases.json',import.meta.url),'utf8'));
  const stages=registry(l);const pages=renderCatalog(catalog,[...existing.filter(d=>!d.slug.startsWith('xk-shop-m1-r1-')), ...stages],[],{stageLedger:l});
- assert.match(pages.get('products/xk-shop/m1/index.html'),/href="\/xk-shop-m1-r1-shop\//);
+ assert.doesNotMatch(pages.get('products/xk-shop/m1/index.html'),/href="\/xk-shop-m1-r1-shop\//);
  assert.doesNotMatch(pages.get('products/xk-shop/m2/index.html'),/href="\/xk-shop-m2-r1-shop\//);
- assert.match(pages.get('products/xk-shop/latest/index.html'),/href="\/xk-shop-m1-r1-admin\//);
+ assert.doesNotMatch(pages.get('products/xk-shop/latest/index.html'),/href="\/xk-shop-m1-r1-admin\//);
+ for (const {slug} of l.releases[0].roles) {
+  for (const html of pages.values()) assert(!html.includes('/'+slug+'/'));
+  assert(!pages.has(slug+'/index.html'));
+  assert(!pages.has('demo-return/'+slug+'/index.html'));
+ }
 });

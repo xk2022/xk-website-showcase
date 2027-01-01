@@ -24,7 +24,7 @@ function checkTypes(html, expected) {
 test('empty catalog keeps all routes and noindex with no links or types', () => {
   const pages = renderCatalog({schemaVersion:1,entries:[]}, []);
   assert.deepEqual([...pages.keys()], listings);
-  checkNav(collectionNav(), destinations);
+  checkNav(collectionNav(), []);
   checkNav(collectionNav([]), []);
   for (const html of pages.values()) {
     checkNav(html, []);
@@ -45,8 +45,8 @@ test('home and listings omit draft-only collections and scope types to public ca
     checkNav(pages.get(file), expected);
     checkTypes(pages.get(file), types[i]);
   }
-  checkNav(pages.get('products/xk-shop/index.html'), destinations);
-  checkNav(pages.get('products/xk-shop/m1/index.html'), destinations);
+  checkNav(pages.get('products/xk-shop/index.html'), expected);
+  checkNav(pages.get('products/xk-shop/m1/index.html'), expected);
 });
 
 test('adding and removing a public entry restores navigation and only its own type', () => {
@@ -63,7 +63,7 @@ test('adding and removing a public entry restores navigation and only its own ty
     for (const file of listings) checkNav(pages.get(file), links);
     checkTypes(pages.get('clients/index.html'), visible ? ['BRAND'] : []);
     checkTypes(pages.get('products/index.html'), ['APP']);
-    checkNav(pages.get('products/fixture-products/index.html'), destinations);
+    checkNav(pages.get('products/fixture-products/index.html'), links);
   }
   check(false);
   data.entries.push(client);

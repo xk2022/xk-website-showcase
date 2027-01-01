@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { assertManifest, verifyPublication, verifyWithRetries } from '../scripts/verify-publication.mjs';
 import { shengfengyangRoutes, ruiCafeRoutes } from '../scripts/static-export.mjs';
 
+// These fixtures model historical publications before the withdrawal list.
+const historical = { withdrawals: { slugs: [] } };
 const origin = 'https://showcase.example.test';
 const sha = 'a'.repeat(40);
 const sites = [
@@ -67,7 +69,7 @@ function fixture() {
   return { files, put, requests, fetchImpl };
 }
 
-function verify(data) { return verifyPublication({ sites, manifest, origin, fetchImpl: data.fetchImpl, verificationId: 'test-release' }); }
+function verify(data) { return verifyPublication({ ...historical, sites, manifest, origin, fetchImpl: data.fetchImpl, verificationId: 'test-release' }); }
 
 function yuanGuangFixture() {
   const site = { slug: 'yuan-guang-pcb', repository: 'xk2022/xk-brand-yuan-guang-pcb', ref: sha, sha, framework: 'vite', status: 'proposal', listed: true, indexable: false };
@@ -81,7 +83,7 @@ function yuanGuangFixture() {
       data.put(`/yuan-guang-pcb/${language}${route}`, `<link rel="canonical" href="${origin}/yuan-guang-pcb/${language}${route}"><meta name="robots" content="noindex,nofollow">`);
     }
   }
-  return { ...data, verify: () => verifyPublication({ sites: [site], origin, fetchImpl: data.fetchImpl }) };
+  return { ...data, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl: data.fetchImpl }) };
 }
 
 test('listed Yuan-Guang proposal verifies seven pages and an error page in both languages without a sitemap', async () => {
@@ -164,7 +166,7 @@ test('default publication manifest retains a registered artifact and rejects sam
   const artifactManifest = manifest.map(entry => entry.slug === 'truck-transport' ? transportArtifactRow : entry);
   const data = fixture();
   data.put('/manifest.json', JSON.stringify(artifactManifest), 'application/json');
-  const verifyDefault = () => verifyPublication({ sites: artifactSites, origin, fetchImpl: data.fetchImpl });
+  const verifyDefault = () => verifyPublication({ ...historical, sites: artifactSites, origin, fetchImpl: data.fetchImpl });
   const result = await verifyDefault();
   assert.equal(result.pages, 11);
   for (const [key, value] of [
@@ -271,7 +273,7 @@ test('bounded retries recover from a stale manifest without disabling certificat
     return data.fetchImpl(url, options);
   };
   const waits = [];
-  const result = await verifyWithRetries({ sites, origin, fetchImpl: delayedFetch }, { attempts: 2, delayMs: 5, sleepImpl: async ms => waits.push(ms), onRetry: () => {} });
+  const result = await verifyWithRetries({ ...historical, sites, origin, fetchImpl: delayedFetch }, { attempts: 2, delayMs: 5, sleepImpl: async ms => waits.push(ms), onRetry: () => {} });
   assert.equal(result.pages, 11);
   assert.equal(manifestRequests, 2);
   assert.deepEqual(waits, [5]);
@@ -280,7 +282,7 @@ test('bounded retries recover from a stale manifest without disabling certificat
 test('verification gives up after a bounded number of cache misses and rejects unbounded configuration', async () => {
   let attempts = 0;
   const staleFetch = async () => { attempts++; return new Response('[]'); };
-  await assert.rejects(verifyWithRetries({ sites, origin, fetchImpl: staleFetch }, { attempts: 2, delayMs: 0, sleepImpl: async () => {}, onRetry: () => {} }), /failed after 2 attempts/);
+  await assert.rejects(verifyWithRetries({ ...historical, sites, origin, fetchImpl: staleFetch }, { attempts: 2, delayMs: 0, sleepImpl: async () => {}, onRetry: () => {} }), /failed after 2 attempts/);
   assert.equal(attempts, 2);
   await assert.rejects(verifyWithRetries({ sites }, { attempts: 0 }), /Invalid bounded/);
 });
@@ -361,7 +363,7 @@ function shengfengyangFixture() {
     const file = files.get(url.pathname) ?? (url.pathname === '/robots-audit.json' ? auditFile(files) : undefined);
     return new Response(file?.body || 'Not found', { status: file ? 200 : 404, headers: { 'content-type': file?.type || 'text/plain' } });
   };
-  return { files, put, requests, deepRoute, verify: () => verifyPublication({ sites: [site], origin, fetchImpl }) };
+  return { files, put, requests, deepRoute, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl }) };
 }
 
 test('Shengfengyang proposal verifies all 20 explicit routes without a sitemap or gallery card', async () => {
@@ -424,7 +426,7 @@ function ruiCafeFixture() {
     const file = files.get(url.pathname) ?? (url.pathname === '/robots-audit.json' ? auditFile(files) : undefined);
     return new Response(file?.body || 'Not found', { status: file ? 200 : 404, headers: { 'content-type': file?.type || 'text/plain' } });
   };
-  return { files, put, requests, verify: () => verifyPublication({ sites: [site], origin, fetchImpl }) };
+  return { files, put, requests, verify: () => verifyPublication({ ...historical, sites: [site], origin, fetchImpl }) };
 }
 
 test('listed Rui Café proposal verifies all seven routes and nested assets while keeping noindex and no sitemap', async () => {

@@ -1,3 +1,4 @@
+import { publicEntry } from './withdrawn-showcases.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -31,7 +32,7 @@ try {
     const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+page.url());
     const production=JSON.parse(await readFile(new URL('../config/catalog.json',import.meta.url),'utf8'));
     const routes={products:'/products/',clients:'/clients/',templates:'/templates/',labs:'/labs/'};
-    const visible=production.entries.filter(x=>x.visibility==='public');
+    const visible=production.entries.filter(publicEntry);
     const links=Object.keys(routes).filter(key=>visible.some(x=>x.collection===key)).map(key=>routes[key]);
     const nav=page.locator('nav[aria-label="展示目的"]');
     const checkNav=async()=>{
@@ -62,7 +63,7 @@ try {
       assert.equal(await page.locator('[data-case]').count(),rows.length);
       await page.getByRole('link',{name:'返回展示中心'}).click();
     }
-    for(const entry of production.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef)){
+    for(const entry of visible.filter(e=>e.publishedDemoRef)){
       await page.goto(live.url+'/'+entry.collection+'/');
       await page.getByLabel('網站種類').selectOption(entry.siteType);
       const card=page.getByRole('link',{name:entry.title,exact:true});await card.focus();await page.keyboard.press('Enter');
@@ -72,23 +73,13 @@ try {
       assert((await page.request.get(live.url+href)).ok());
       await page.getByRole('link',{name:'返回展示中心'}).click();assert.equal(new URL(page.url()).pathname,'/');
     }
-    const stageLedger=JSON.parse(await readFile(new URL('../config/stage-releases.json',import.meta.url),'utf8'));
-    const approved=stageLedger.releases.filter(r=>r.milestone==='m1'&&r.status==='approved').sort((a,b)=>b.revision-a.revision)[0];
     await page.goto(live.url+'/products/xk-shop/');
     for(const stage of ['m1','m2','m3','latest']){
       await page.locator('a[href="/products/xk-shop/'+stage+'/"]').click();
-      if(stage==='m1'){
-        const frame=page.frameLocator('#little-me-m1 iframe');
-        await frame.locator('#collection a').first().click();
-        await frame.getByRole('heading',{name:'奶油羅紋針織衫'}).waitFor();
-        await frame.getByRole('button',{name:'灰杏'}).click();
-        assert(await frame.getByRole('button',{name:'M · 售完'}).isDisabled());
-        await page.getByRole('button',{name:'店主後台',exact:true}).click();
-        await frame.getByRole('button',{name:'新增商品',exact:true}).first().click();
-        await frame.getByRole('dialog',{name:'建立一件新商品'}).waitFor();
-        await frame.getByLabel('款名 *',{exact:true}).fill('M1 示範');
-        assert.equal(new URL(await page.getByRole('link',{name:'另開後台'}).getAttribute('href'),live.url).pathname,approved?'/'+approved.roles[1].slug+'/':'/little-me-owner-demo/');
-        await fit();
+      await checkNav();
+      assert.equal(await page.locator('iframe, #little-me-m1').count(), 0);
+      if (stage === 'm1' || stage === 'latest') {
+        await page.getByText('目前未提供可操作的展示。', {exact:true}).waitFor();
       }
       await fit();assert(!await page.getByRole('link',{name:'查看展示 Demo'}).count());
       await page.getByRole('link',{name:'返回 XK SHOP 產品頁'}).click();

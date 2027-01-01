@@ -1,3 +1,4 @@
+import { isAvailable } from './withdrawn-showcases.mjs';
 import { createHash } from 'node:crypto';
 import { access, writeFile, readFile, readdir, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
@@ -268,7 +269,7 @@ export async function enforceHubRobots(root) {
 }
 
 export function renderCards(sites) {
-  return sites.filter(site => site.listed !== false).map(site => `<a class="card" href="./${site.slug}/"><img src="./${site.slug}/_showcase-preview.jpg" alt="${escape(site.name)} 首頁截圖" width="960" height="540" loading="lazy"><div class="card-body"><small>${escape(projectType(site))} · ${escape(site.category)}</small><h3>${escape(site.name)}</h3><p>${escape(site.purpose || site.category)}</p>${site.status === 'proposal' ? '<p>概念提案・非官方網站，未代表正式客戶委託。</p>' : ''}<span>${site.status === 'proposal' ? '查看概念提案' : site.framework === 'screen' ? '查看畫面預覽' : site.framework === 'interactive' ? '操作互動展示' : '瀏覽展示案例'} →</span></div></a>`).join('\n');
+  return sites.filter(site => isAvailable(site) && site.listed !== false).map(site => `<a class="card" href="./${site.slug}/"><img src="./${site.slug}/_showcase-preview.jpg" alt="${escape(site.name)} 首頁截圖" width="960" height="540" loading="lazy"><div class="card-body"><small>${escape(projectType(site))} · ${escape(site.category)}</small><h3>${escape(site.name)}</h3><p>${escape(site.purpose || site.category)}</p>${site.status === 'proposal' ? '<p>概念提案・非官方網站，未代表正式客戶委託。</p>' : ''}<span>${site.status === 'proposal' ? '查看概念提案' : site.framework === 'screen' ? '查看畫面預覽' : site.framework === 'interactive' ? '操作互動展示' : '瀏覽展示案例'} →</span></div></a>`).join('\n');
 }
 
 const projectType = site => {
@@ -287,7 +288,7 @@ const typeInfo = {
 };
 
 export function renderGallery(sites) {
-  const visible = sites.filter(site => site.listed !== false);
+  const visible = sites.filter(site => isAvailable(site) && site.listed !== false);
   const types = new Map();
   const brands = new Map();
   for (const site of visible) {
@@ -307,6 +308,6 @@ export function renderGallery(sites) {
 }
 
 export function renderNotFound(sites) {
-  const fallbacks = sites.filter(site => site.framework === 'vite').map(site => [`/${site.slug}/`, `/${site.slug}/404.html`, `/${site.slug}/en/404.html`]);
+  const fallbacks = sites.filter(site => isAvailable(site) && site.framework === 'vite').map(site => [`/${site.slug}/`, `/${site.slug}/404.html`, `/${site.slug}/en/404.html`]);
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>找不到頁面｜XK SYSTEM</title></head><body><main><h1>找不到頁面 / Page not found</h1><p>請使用網站導覽返回。Return to the showcase to continue.</p><a href="/">XK SYSTEM Showcase</a></main><script>const fallbacks=${JSON.stringify(fallbacks)};const match=fallbacks.find(([prefix])=>location.pathname.startsWith(prefix));if(match){const english=location.pathname.startsWith(match[0]+'en/')||new URLSearchParams(location.search).get('lang')==='en';location.replace(match[english?2:1]);}</script></body></html>\n`;
 }

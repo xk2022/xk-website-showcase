@@ -1,3 +1,5 @@
+import { approvedDemoRefs, isAvailable, publicEntry } from './withdrawn-showcases.mjs';
+import { validateCatalog } from './catalog.mjs';
 import { officialReturnNav, demoReturnPage } from './official-return.mjs';
 import { cp, mkdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -10,11 +12,16 @@ import { capturePreview } from './capture-preview.mjs';
 import { materializeStaticArtifact } from './static-artifact.mjs';
 import { resolveSources, validateResolvedSources, sourceBuildEnvironment } from './release.mjs';
 
-const sites = JSON.parse(await readFile(process.argv[3] ? resolve(process.argv[3]) : new URL('../config/showcases.json', import.meta.url), 'utf8'));
+const registry = JSON.parse(await readFile(new URL('../config/showcases.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
+const sites = process.argv[3] ? JSON.parse(await readFile(resolve(process.argv[3]), 'utf8')) : registry;
 const output = resolve('dist');
-validateSites(sites);
-const stageLedger=await readStageLedger();
-validateStageReleases(stageLedger,sites);
+const stageLedger = await readStageLedger();
+for (const source of new Set([registry, sites])) {
+  validateSites(source);
+  validateStageReleases(stageLedger, source);
+  validateCatalog(catalog, source);
+}
 if (process.env.GITHUB_TOKEN || process.env.GH_TOKEN) throw new Error('Run the build without GITHUB_TOKEN/GH_TOKEN. Source checks belong in the separate resolution job.');
 const resolved = process.argv[2]
   ? JSON.parse(await readFile(resolve(process.argv[2]), 'utf8'))
@@ -27,7 +34,7 @@ const manifest = [];
 const run = (cmd, args, cwd, env = process.env) => execFileSync(cmd, args, { cwd, env, stdio: 'inherit' });
 try {
   await mkdir(staging);
-  for (const s of resolved) {
+  for (const s of resolved.filter(isAvailable)) {
     const target = join(staging, s.slug);
     if (s.staticArtifact) {
       // A static release contains no executable source or install/build lifecycle.
@@ -93,9 +100,8 @@ try {
   await cp(brand, join(staging, '_brand', 'v2'), { recursive: true });
   await cp(new URL('favicon.ico', brand), join(staging, 'favicon.ico'));
   const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
-  const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
   await writeCatalogPages(staging, catalog, sites, manifest, {stageLedger});
-  const approvedRefs=new Set([...catalog.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef).map(e=>e.publishedDemoRef),...stageLedger.releases.filter(r=>r.status==='approved').flatMap(r=>r.roles.map(v=>v.slug))]);
+  const approvedRefs = approvedDemoRefs(catalog, stageLedger);
   for(const slug of approvedRefs){
     const site=sites.find(s=>s.slug===slug);
     if(!site)throw new Error('Missing approved demo '+slug);
@@ -104,7 +110,7 @@ try {
     await writeFile(join(target,'index.html'),demoReturnPage(slug,sharedStyle));
   }
   const cards = renderGallery(sites);
-  await writeFile(join(staging, 'index.html'), template.replace('/* SHARED SHOWCASE CSS */', sharedStyle).replace('<!-- COLLECTIONS -->', collectionNav(catalog.entries)).replace('<!-- SHOWCASES -->', cards).replace('<!-- OFFICIAL RETURN -->', officialReturnNav()));
+  await writeFile(join(staging, 'index.html'), template.replace('/* SHARED SHOWCASE CSS */', sharedStyle).replace('<!-- COLLECTIONS -->', collectionNav(catalog.entries.filter(publicEntry))).replace('<!-- SHOWCASES -->', cards).replace('<!-- OFFICIAL RETURN -->', officialReturnNav()));
   await writeFile(join(staging, 'robots.txt'), buildRobots());
   await writeFile(join(staging, '404.html'), renderNotFound(sites));
   await writeFile(join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

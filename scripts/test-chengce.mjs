@@ -1,8 +1,8 @@
+import { isWithdrawn } from './withdrawn-showcases.mjs';
 import assert from 'node:assert/strict';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright';
 import { sourceEnvironment } from './release-gate.mjs';
 import { createPreviewServer } from './test-transport.mjs';
 
@@ -56,6 +56,18 @@ async function fillInquiry(page, values = syntheticInquiry) {
 
 export async function testChengce({ directory, reportDirectory = '.release/chengce-report' }) {
   const root = resolve(directory);
+  if (isWithdrawn('consulting-chengce')) {
+    await access(root);
+    const preview = await createPreviewServer(root);
+    try {
+      const response = await fetch(preview.url + pathname, { redirect: 'manual' });
+      assert.equal(response.status, 404, pathname);
+      return;
+    } finally {
+      await preview.close();
+    }
+  }
+  const { chromium } = await import('playwright');
   const output = resolve(reportDirectory);
   await access(join(root, 'consulting-chengce', 'index.html'));
   const requestedSha = process.env.CHENGCE_SOURCE_SHA;

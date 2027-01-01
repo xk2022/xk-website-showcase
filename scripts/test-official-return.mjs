@@ -1,3 +1,5 @@
+import { approvedDemoRefs } from './withdrawn-showcases.mjs';
+import withdrawn from '../config/withdrawn-showcases.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -6,10 +8,16 @@ import { officialReturns } from './official-return.mjs';
 import { createPreviewServer } from './test-transport.mjs';
 const read=async p=>JSON.parse(await readFile(new URL('../config/'+p,import.meta.url),'utf8'));
 const catalog=await read('catalog.json'),ledger=await read('stage-releases.json');
-const refs=[...new Set([...catalog.entries.filter(e=>e.visibility==='public'&&e.publishedDemoRef).map(e=>e.publishedDemoRef),...ledger.releases.filter(r=>r.status==='approved').flatMap(r=>r.roles.map(v=>v.slug))])];
+const refs = [...approvedDemoRefs(catalog, ledger)];
 const live=process.argv[2]==='--live',server=live?null:await createPreviewServer(resolve(process.argv[2]||'dist')),base=server?.url||'https://showcase.xplorekaleidoscope.com';
 let browser;
 try{
+ for (const slug of withdrawn.slugs) {
+  const path = '/demo-return/' + slug + '/';
+  const response = await fetch(base + path, {redirect:'manual'});
+  assert.equal(response.status, 404, path);
+  await response.body?.cancel();
+ }
  browser=await chromium.launch();
  for(const width of [390,1440]){
   for(const slug of refs){
