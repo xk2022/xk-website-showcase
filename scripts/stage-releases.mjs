@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { githubRequest } from './release.mjs';
-import { verifyRelease } from './release-gate.mjs';
+import { isWithdrawn } from './withdrawn-showcases.mjs';
+import { assertPublicGit } from './public-source-policy.mjs';
 
 export const stagePattern=/^xk-shop-m[123]-r[1-9][0-9]*-(shop|admin)$/;
 const sha=/^[a-f0-9]{40}$/,digest=/^[a-f0-9]{64}$/;
@@ -71,26 +72,24 @@ export async function verifyPromotionEvidence(ledger,previous,request=githubRequ
  }
 }
 export async function readStageLedger(){return JSON.parse(await readFile(new URL('../config/stage-releases.json',import.meta.url),'utf8'));}
+export async function verifyStageSources(ledger, registry, previous, request = githubRequest) {
+  validateStageReleases(ledger, registry, { previous });
+  for (const record of ledger.releases) {
+    const shop = record.roles[0];
+    const old = previous.releases.find(item => id(item) === id(record));
+    if (isWithdrawn(shop.slug) && old && immutable(old) === immutable(record)) continue;
+    // The ledger schema pins the storefront to a private repository.
+    assertPublicGit(shop.repository);
+  }
+  await verifyPromotionEvidence(ledger, previous, request);
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const ledger=await readStageLedger(),registry=JSON.parse(await readFile(new URL('../config/showcases.json',import.meta.url),'utf8'));
  const base=process.argv[2];
  if(!sha.test(base||''))fail('explicit baseline SHA required');
  const existing=execFileSync('git',['ls-tree',base,'--','config/stage-releases.json'],{encoding:'utf8'});
  const previous=existing.trim()?JSON.parse(execFileSync('git',['show',base+':config/stage-releases.json'],{encoding:'utf8'})):empty();
- validateStageReleases(ledger,registry,{previous});
- // The public storefront still requires the exact successful source push CI.
- for(const r of ledger.releases){
-  const shop=r.roles[0];
-  const evidence=await verifyRelease({slug:shop.slug,repository:shop.repository,ref:shop.sourceSha,releaseGate:{workflow:'.github/workflows/check.yml',job:'storefront'}},shop.sourceSha,githubRequest);
-  if(evidence.run_id!==shop.sourceRunId){
-   // A later successful push on the same SHA must not rewrite immutable historical evidence.
-   const prefix='repos/'+shop.repository+'/actions/runs/'+shop.sourceRunId;
-   const recorded=await githubRequest(prefix);
-   if(recorded.id!==shop.sourceRunId||recorded.head_sha!==shop.sourceSha||recorded.path!=='.github/workflows/check.yml'||recorded.event!=='push'||recorded.status!=='completed'||recorded.conclusion!=='success')fail('recorded storefront source gate evidence is invalid');
-   const jobs=await githubRequest(prefix+'/attempts/'+recorded.run_attempt+'/jobs?per_page=100');
-   if(jobs.total_count>100||!jobs.jobs?.some(j=>j.name==='storefront'&&j.head_sha===shop.sourceSha&&j.run_id===shop.sourceRunId&&j.conclusion==='success'))fail('recorded storefront source job is invalid');
-  }
- }
- await verifyPromotionEvidence(ledger,previous);
+ await verifyStageSources(ledger,registry,previous);
  console.log('Stage ledger baseline and promotion evidence verified');
 }

@@ -1,3 +1,4 @@
+import { assertPublicGit } from './public-source-policy.mjs';
 import { isSha, resolveSources, validateResolvedSources } from './release.mjs';
 import { verifyRelease, validateReleaseEvidence } from './release-gate.mjs';
 import { validateSites } from './static-export.mjs';
@@ -31,7 +32,8 @@ export function assertSyncCandidate(plan) {
 
 // Documentation-only [skip ci] commits need not block promotion. Select the
 // latest successful main push run, then verify its exact SHA/workflow/job again.
-export async function latestSuccessfulTransport(request) {
+export async function latestSuccessfulTransport(request, checkSource = assertPublicGit) {
+  checkSource(transportRepository);
   const workflow = transportGate.workflow.split('/').at(-1);
   const data = await request(`repos/${transportRepository}/actions/workflows/${workflow}/runs?branch=main&event=push&status=success&per_page=100`);
   if (!Array.isArray(data.workflow_runs)) throw new Error('Invalid transport workflow list');
@@ -43,7 +45,7 @@ export async function latestSuccessfulTransport(request) {
 }
 
 // Inspection only reads public API metadata; install/build/test never runs here.
-export async function inspectTransportSync({ originalRegistry, hubSha, registryBlobSha }, request) {
+export async function inspectTransportSync({ originalRegistry, hubSha, registryBlobSha }, request, checkSource = assertPublicGit) {
   if (!isSha(hubSha) || !isSha(registryBlobSha)) throw new Error('Invalid Hub inspection context');
   const sites = JSON.parse(originalRegistry);
   const transportRows = sites.filter(site => site.slug === 'truck-transport');
@@ -55,9 +57,10 @@ export async function inspectTransportSync({ originalRegistry, hubSha, registryB
     return { changed: false, reason: 'Transport uses a reviewed static artifact; automatic source synchronization is disabled' };
   }
   const transport = transportRegistration(sites);
+  checkSource(transport.repository);
   const main = await request(`repos/${hubRepository}/commits/main`);
   if (main.sha !== hubSha) return { changed: false, reason: 'Hub main changed; a later sync will inspect the new revision' };
-  const source = await latestSuccessfulTransport(request);
+  const source = await latestSuccessfulTransport(request, checkSource);
   if (!source) return { changed: false, reason: 'No successful transport main push workflow is available' };
   const sourceSha = source.head_sha;
   if (sourceSha === transport.ref) return { changed: false, reason: 'Latest successful transport main push is already pinned' };
@@ -70,7 +73,7 @@ export async function inspectTransportSync({ originalRegistry, hubSha, registryB
   }
   const candidate = sites.map(site => site.slug === transport.slug ? next : site);
   const resolvedSources = await resolveSources(candidate, request);
-  const latestSource = await latestSuccessfulTransport(request);
+  const latestSource = await latestSuccessfulTransport(request, checkSource);
   if (latestSource?.head_sha !== sourceSha || latestSource.id !== source.id) return { changed: false, reason: 'A newer successful source run appeared during inspection' };
   const plan = { version: 1, hubSha, registryBlobSha, sourceSha, originalRegistry, candidateRegistry: formatRegistry(candidate), resolvedSources };
   assertSyncCandidate(plan);
@@ -81,12 +84,13 @@ const commitMessage = sha => `chore: sync verified transport ${sha.slice(0, 12)}
 
 // This runs in the credential-bearing publication job, never alongside source code.
 // PUT's expected blob SHA prevents a changed registry from being overwritten.
-export async function publishTransportSync(plan, request) {
+export async function publishTransportSync(plan, request, checkSource = assertPublicGit) {
   const { candidate, transport } = assertSyncCandidate(plan);
+  checkSource(transport.repository);
   const [main, currentFile, source] = await Promise.all([
     request(`repos/${hubRepository}/commits/main`),
     request(`repos/${hubRepository}/contents/${registryPath}?ref=main`),
-    latestSuccessfulTransport(request),
+    latestSuccessfulTransport(request, checkSource),
   ]);
   if (source?.head_sha !== plan.sourceSha) throw new Error('Sync superseded: a newer successful source main push is available');
   if (!isSha(currentFile.sha) || currentFile.encoding !== 'base64' || typeof currentFile.content !== 'string') throw new Error('Invalid current Hub registry blob');
@@ -96,7 +100,7 @@ export async function publishTransportSync(plan, request) {
   const retry = main.sha !== plan.hubSha && currentText === plan.candidateRegistry && main.commit?.message === commitMessage(plan.sourceSha) && main.parents?.some(parent => parent.sha === plan.hubSha);
   if (!retry && (main.sha !== plan.hubSha || currentFile.sha !== plan.registryBlobSha || currentText !== plan.originalRegistry)) throw new Error('Sync superseded: Hub main or registry changed');
   await verifyRelease(transport, plan.sourceSha, request);
-  const currentSource = await latestSuccessfulTransport(request);
+  const currentSource = await latestSuccessfulTransport(request, checkSource);
   const currentHub = await request(`repos/${hubRepository}/commits/main`);
   if (currentSource?.head_sha !== plan.sourceSha || currentHub.sha !== main.sha) throw new Error('Sync superseded during final publication checks');
   let commitSha = main.sha;

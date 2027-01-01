@@ -1,0 +1,43 @@
+{
+  "repository": "xk2022/xk-app-logistics",
+  "publicUrl": "https://showcase.xplorekaleidoscope.com/logistics/",
+  "sourceSha": "01fb1bae59c6b6ec4010ef65524fc32bc9e6a2bf",
+  "sha256": "a40465207ac8b6e79226cf60961227433df4ccdafc603350b84a766dff8434b2",
+  "files": {
+    "assets/favicon-VU4ZpFDj.svg": {
+      "bytes": 473,
+      "sha256": "c77e78df3139cadbb8525bb06f4c7c554b93d8cbc9f87f520d0013ebe1a88711"
+    },
+    "assets/index-DJAfqL7H.js": {
+      "bytes": 284950,
+      "sha256": "58b3e7c2da13b9443344765e8724c6c5644cd61573b3a1c6101b943dd5c9f1fe"
+    },
+    "assets/style-DwZQbFZR.css": {
+      "bytes": 41011,
+      "sha256": "4beee21552778992343a28a3226e5f93c63ecb489c7052a91f3f21e64b303bd9"
+    },
+    "assets/synthetic-photo-CYUvMk12.svg": {
+      "bytes": 757,
+      "sha256": "c5f5681506c77de03c20752999be9765d6ffd508e47bdb73a5870b8920ae0933"
+    },
+    "assets/xk-logo-monogram-r5stuZPF.svg": {
+      "bytes": 410,
+      "sha256": "edff61513a37c37b21eb7155f28e6292813a86d6d6bfdaf2b8e5ed0288e056bb"
+    },
+    "index.html": {
+      "bytes": 1031,
+      "sha256": "cc6d709030d6120ff1a51ac57d9380cac0cc686179cff52f3ed1c6d836bfa48b"
+    },
+    "showcase-build.json": {
+      "bytes": 1222,
+      "sha256": "607aaafddf18a22c64d29659bcc2e24a2ca02d74f34ae3cbbf092eb89997c700"
+    }
+  },
+  "historicalCI": {
+    "requeried": false,
+    "run_id": 45930137774,
+    "run_attempt": 1,
+    "workflow": ".github/workflows/ci.yml",
+    "job": "Frontend quality"
+  }
+}

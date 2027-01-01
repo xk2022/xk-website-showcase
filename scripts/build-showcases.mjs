@@ -1,3 +1,4 @@
+import { assertPublicGit } from './public-source-policy.mjs';
 import { approvedDemoRefs, isAvailable, publicEntry } from './withdrawn-showcases.mjs';
 import { validateCatalog } from './catalog.mjs';
 import { officialReturnNav, demoReturnPage } from './official-return.mjs';
@@ -5,12 +6,12 @@ import { cp, mkdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { validateSites, validateExport, enforceHubRobots, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
+import { validateExport, enforceHubRobots, buildRobots, renderGallery, renderNotFound, escape, origin } from './static-export.mjs';
 import { readStageLedger, validateStageReleases } from './stage-releases.mjs';
 import { collectionNav, sharedStyle, writeCatalogPages } from './catalog-pages.mjs';
 import { capturePreview } from './capture-preview.mjs';
 import { materializeStaticArtifact } from './static-artifact.mjs';
-import { resolveSources, validateResolvedSources, sourceBuildEnvironment } from './release.mjs';
+import { validateHubRegistry, resolveSources, validateResolvedSources, sourceBuildEnvironment } from './release.mjs';
 
 const registry = JSON.parse(await readFile(new URL('../config/showcases.json', import.meta.url), 'utf8'));
 const catalog = JSON.parse(await readFile(new URL('../config/catalog.json', import.meta.url), 'utf8'));
@@ -18,7 +19,7 @@ const sites = process.argv[3] ? JSON.parse(await readFile(resolve(process.argv[3
 const output = resolve('dist');
 const stageLedger = await readStageLedger();
 for (const source of new Set([registry, sites])) {
-  validateSites(source);
+  validateHubRegistry(source);
   validateStageReleases(stageLedger, source);
   validateCatalog(catalog, source);
 }
@@ -51,16 +52,18 @@ try {
       await materializeStaticArtifact(s, target, { fetchImpl: fetchArchive });
       await validateExport(target, s);
       if (s.listed !== false) await capturePreview(staging, `/${s.slug}/`, join(target, '_showcase-preview.jpg'), {
+        logisticsDemo: s.slug === 'logistics',
         ownerDemo: s.slug === 'little-me-owner-demo',
         interactive: s.slug === 'rotaract' && s.framework === 'interactive',
         rotaractWorkspace: s.slug === 'rotaract' && s.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/rotaract-${s.sha.slice(0,7)}-v1/rotaract-static.zip`,
       });
     } else {
+      assertPublicGit(s.repository);
       const dir = join(work, s.slug);
       await mkdir(dir);
       run('git', ['init', '--quiet'], dir, buildEnvironment);
       run('git', ['remote', 'add', 'origin', `https://github.com/${s.repository}.git`], dir, buildEnvironment);
-      run('git', ['fetch', '--quiet', '--depth', '1', 'origin', s.sha], dir, buildEnvironment);
+      run('git', ['-c', 'http.followRedirects=false', 'fetch', '--quiet', '--depth', '1', 'origin', s.sha], dir, buildEnvironment);
       run('git', ['checkout', '--quiet', '--detach', 'FETCH_HEAD'], dir, buildEnvironment);
       const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8', env: buildEnvironment }).trim();
       if (sha !== s.sha) throw new Error(`Source checkout mismatch: ${s.slug}`);

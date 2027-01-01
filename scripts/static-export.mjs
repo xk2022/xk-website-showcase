@@ -19,12 +19,18 @@ export function validateSites(sites) {
     const reviewedRotaract = site.slug === 'rotaract' && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/rotaract-${site.ref.slice(0,7)}-v1/rotaract-static.zip`;
     const ownerDemo = site.slug === 'little-me-owner-demo' && ['xk2022/xk-app-little-me-inventory','xk2022/xk-app-little-me'].includes(site.repository) && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha === site.ref && site.staticArtifact.url === `https://github.com/xk2022/xk-website-showcase/releases/download/little-me-owner-demo-${site.ref.slice(0,7)}-v1/little-me-owner-demo-static.zip`;
     const stageDemo = /^xk-shop-m[123]-r[1-9][0-9]*-admin$/.test(site.slug) && site.repository==='xk2022/xk-app-little-me' && site.indexable===false && site.listed===false && /^[a-f0-9]{40}$/.test(site.ref) && site.staticArtifact?.sourceSha===site.ref && site.staticArtifact?.url===`https://github.com/xk2022/xk-website-showcase/releases/download/${site.slug}/${site.slug}-static.zip`;
-    const logisticsDemo = site.slug === 'logistics' && site.repository === 'xk2022/xk-app-logistics'
-      && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref)
-      && site.env?.VITE_SHOWCASE_DEMO === 'true' && site.staticArtifact === undefined
+    // Keep the old gate shape for synthetic gallery registrations only.
+    // Production preflight always requires the pinned local snapshot.
+    const legacyGate = site.slug === 'logistics' && site.staticArtifact === undefined
+      && site.ref !== '01fb1bae59c6b6ec4010ef65524fc32bc9e6a2bf'
       && site.releaseGate?.workflow === '.github/workflows/ci.yml'
       && site.releaseGate?.job === 'Frontend quality'
       && Object.keys(site.releaseGate).sort().join(',') === 'job,workflow';
+    const logisticsDemo = site.slug === 'logistics' && site.repository === 'xk2022/xk-app-logistics'
+      && site.indexable === false && /^[a-f0-9]{40}$/.test(site.ref)
+      && site.framework === 'interactive' && site.env?.VITE_SHOWCASE_DEMO === 'true'
+      && (site.staticArtifact?.path !== undefined || legacyGate);
+    if (site.slug === 'logistics' && !logisticsDemo) throw new Error('Expected approved interactive logistics snapshot');
     if (site.framework === 'interactive' && !ownerDemo && !logisticsDemo && !stageDemo && (site.slug !== 'rotaract' || site.repository !== 'xk2022/xk-app-rotaract' || site.indexable !== false || site.env?.VITE_SHOWCASE_DEMO !== 'true' || (!site.releaseGate && !preservedInteractive && !reviewedRotaract) || !/^[a-f\d]{40}$/i.test(site.ref))) throw new Error('Interactive preview requires an approved pinned demo');
     for (const option of ['indexable', 'listed']) {
       if (site[option] !== undefined && typeof site[option] !== 'boolean') throw new Error(`Invalid ${option}: ${site.slug}`);

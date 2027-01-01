@@ -21,16 +21,18 @@ test('withdrawals use complete registered slugs only', () => {
   assert(isWithdrawn('longtong-logistics'));
 });
 
-test('validate the full candidate plan before selecting public builds', () => {
+test('validate the full registry and only the retained plan', () => {
   const candidate = structuredClone(sites);
   const plan = candidate.map(site => ({...site, sha:site.ref, ...(site.releaseGate ? {
     release:{...site.releaseGate, sha:site.ref, run_id:1, run_attempt:1},
   } : {})}));
-  validateResolvedSources(candidate, plan);
+  assert.throws(() => validateResolvedSources(candidate, plan), /plan/);
   assert.equal(plan.length, 25);
   assert.deepEqual(plan.filter(isAvailable).map(s => s.slug), retained);
-  plan.find(s => s.slug === 'honest').ref = 'main';
-  assert.throws(() => validateResolvedSources(candidate, plan), /registration changed/);
+  const active = plan.filter(isAvailable);
+  validateResolvedSources(candidate, active);
+  active[0].ref = 'main';
+  assert.throws(() => validateResolvedSources(candidate, active), /registration changed/);
 });
 
 test('all public pages omit withdrawn roles, client navigation and Vite fallbacks', () => {
