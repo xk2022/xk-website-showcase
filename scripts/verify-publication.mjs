@@ -1,3 +1,5 @@
+import withdrawalConfig from '../config/withdrawn-showcases.json' with { type: 'json' };
+import { validateWithdrawals, withdrawnPaths } from './withdrawn-showcases.mjs';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { validateReleaseConfiguration } from './release-gate.mjs';
@@ -81,7 +83,7 @@ function cssResources(css) {
   return [...css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)].map(match => match[2]).concat([...css.matchAll(/@import\s+(["'])(.*?)\1/gi)].map(match => match[2]));
 }
 
-export async function verifyPublication({ sites, manifest = sites.map(({ slug, repository, sha, staticArtifact }) => ({ slug, repository, sha, ...(staticArtifact !== undefined ? { staticArtifact } : {}) })), origin = defaultOrigin, fetchImpl = fetch, requestTimeoutMs = 5000, verificationId = `${Date.now()}` }) {
+export async function verifyPublication({ sites, withdrawals = withdrawalConfig, manifest = sites.map(({ slug, repository, sha, staticArtifact }) => ({ slug, repository, sha, ...(staticArtifact !== undefined ? { staticArtifact } : {}) })), origin = defaultOrigin, fetchImpl = fetch, requestTimeoutMs = 5000, verificationId = `${Date.now()}` }) {
   validateSites(sites);
   const base = new URL(origin).origin;
   manifestRows(manifest);
@@ -104,12 +106,25 @@ export async function verifyPublication({ sites, manifest = sites.map(({ slug, r
     return response;
   };
   const published = await (await request('/manifest.json')).json();
-  assertManifest(published, manifest);
+  const withdrawn = validateWithdrawals(withdrawals);
+  const removed = sites.filter(site => withdrawn.has(site.slug));
+  sites = sites.filter(site => !withdrawn.has(site.slug));
+  assertManifest(published, manifest.filter(row => !withdrawn.has(row.slug)));
+  for (const { slug } of removed) {
+    for (const path of withdrawnPaths(slug)) {
+      const response = await request(path, { allowMissing: true });
+      if (response.status !== 404) throw new Error('Withdrawn route still published: ' + path);
+      await response.body?.cancel();
+    }
+  }
   // The Hub inventory also covers 404s, catalog pages and routes absent from sitemaps.
   const checked = new Map();
   const readPage = async path => {
     const bytes = Buffer.from(await (await request(path)).arrayBuffer());
     const html = bytes.toString('utf8');
+    if (removed.some(({ slug }) => path.split('/').includes(slug) || html.includes('/' + slug + '/'))) {
+      throw new Error('Withdrawn showcase in published page: ' + path);
+    }
     if (!hasNoindex(html)) throw new Error(`Missing noindex,nofollow: ${path}`);
     checked.set(new URL(path, base).pathname, sha256(bytes));
     return html;

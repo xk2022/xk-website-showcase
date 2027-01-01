@@ -11,17 +11,16 @@ test('XK SHOP pilot exposes only approved fixed stage links',()=>{
   const page=p.get('products/xk-shop/'+stage+'/index.html');
   assert(page);assert.match(page,/noindex,nofollow/);
   if(stage==='m1'){
-   const approved=stageLedger.releases.find(r=>r.milestone==='m1'&&r.status==='approved');
-   assert(page.includes('src="/'+(approved?approved.roles[0].slug:'little-me-shop')+'/"'));
-   assert(page.includes('/'+(approved?approved.roles[1].slug:'little-me-owner-demo')+'/'));
-   if(approved)assert(!page.includes('src="/little-me-shop/"'));
+   assert.match(page,/目前未提供可操作的展示。/);
+   assert.doesNotMatch(page,/<iframe|little-me-|xk-shop-m1-r1-|<script/i);
    assert.equal(registry.find(s=>s.slug==='little-me-shop').ref,'94d8e925b4ece72e21fe6185f424916da2f2c257');
    assert.equal(registry.find(s=>s.slug==='little-me-owner-demo').ref,'00b33e7ffd36cc366495635488e5f0efd3d4db49');
   }else if(stage!=='latest'){assert(!page.includes('href="/little-me-'));if(!stageLedger.releases.some(r=>r.milestone===stage&&r.status==='approved'))assert(!page.includes('href="/xk-shop-m'));}
   assert(!p.has('products/xk-shop/'+stage+'/shop/index.html'));
  }
  const latest=p.get('products/xk-shop/latest/index.html');
- if(stageLedger.latest){const v=stageLedger.releases.find(r=>r.milestone+'-r'+r.revision===stageLedger.latest);assert(latest.includes('/'+v.roles[0].slug+'/'));assert(latest.includes('/'+v.roles[1].slug+'/'));}else assert.match(latest,/待發布/);
+ assert.match(latest,/目前未提供可操作的展示。/);
+ assert.doesNotMatch(latest,/little-me-|xk-shop-m1-r1-/);
  assert.match(p.get('products/xk-shop/index.html'),/href="\/products\/xk-shop\/m1\//);
 });
 test('XK SHOP stage promotion fails until SC-007 is implemented',()=>{

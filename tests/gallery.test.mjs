@@ -46,9 +46,10 @@ const app = { slug: 'app-preview', name: 'APP preview', category: 'APP', reposit
 test('listed concept proposals have a distinct notice and action while remaining excluded from indexing', () => {
   const proposal = { slug: 'yuan-guang-pcb', name: '元廣科技｜概念提案', category: '企業形象概念提案', repository: 'xk2022/xk-brand-yuan-guang-pcb', ref: 'a'.repeat(40), framework: 'vite', status: 'proposal', listed: true, indexable: false };
   validateSites([proposal]);
-  const html = renderGallery([proposal]);
-  assert.match(html, /href="\.\/yuan-guang-pcb\/"/);
-  assert.match(html, /yuan-guang-pcb\/_showcase-preview\.jpg/);
+  assert.doesNotMatch(renderGallery([proposal]), /yuan-guang-pcb/);
+  const html = renderGallery([{ ...proposal, slug: 'fixture-proposal' }]);
+  assert.match(html, /href="\.\/fixture-proposal\/"/);
+  assert.match(html, /fixture-proposal\/_showcase-preview\.jpg/);
   assert.match(html, /概念提案・非官方網站，未代表正式客戶委託。/);
   assert.match(html, /查看概念提案/);
   assert.doesNotMatch(html, /瀏覽展示案例/);
@@ -132,7 +133,7 @@ test('the registry puts carpentry first in LP while preserving every other LP re
   const lpSection = html.match(/<section class="group"><header class="group-heading"><div><h2>LP｜[\s\S]*?<\/section>/)?.[0];
   assert.ok(lpSection, 'LP section must exist');
   const renderedSlugs = [...lpSection.matchAll(/<a class="card" href="\.\/([^"/]+)\/"/g)].map(([, slug]) => slug);
-  assert.deepEqual(renderedSlugs, ['carpentry', ...previousOtherLpOrder]);
+  assert.deepEqual(renderedSlugs, ['carpentry', 'qiangang-windows']);
 });
 
 test('brand view requires at least two listed works and does not count hidden works', () => {
@@ -312,9 +313,9 @@ function typeGroups(html) {
 test('listed gallery groups preserve service headings, counts and order', async () => {
   const sites = JSON.parse(await readFile(new URL('../config/showcases.json', import.meta.url), 'utf8'));
   const html = renderGallery(sites);
-  assert.deepEqual(typeGroups(html), [12, 4, 1, 1, 5].map((count, i) => [typeTitles[i], count]));
-  assert.equal(html.split('class="group-lead"').length - 1, 4);
-  assert.match(html, /全站 23 件展示作品/);
+  assert.deepEqual(typeGroups(html), [[typeTitles[0], 2], [typeTitles[2], 1], [typeTitles[4], 3]]);
+  assert.equal(html.split('class="group-lead"').length - 1, 3);
+  assert.match(html, /全站 6 件展示作品/);
 });
 
 test('each group disappears when unlisted and returns in order with one listed case', () => {

@@ -137,7 +137,8 @@ test('non-indexable unlisted proposals stay out of cards and sitemap references'
 });
 
 test('root 404 uses a literal whitelisted subsite fallback and preserves only English selection', () => {
-  const page = renderNotFound([legacy, proposal]);
+  const page = renderNotFound([legacy, proposal, {...proposal, slug:'fixture-vite'}]);
+  assert.doesNotMatch(page, /yuan-guang-pcb/);
   assert.match(page, /noindex,nofollow/);
   const code = page.match(/<script>([\s\S]*?)<\/script>/)[1];
   const route = (pathname, search) => {
@@ -145,13 +146,13 @@ test('root 404 uses a literal whitelisted subsite fallback and preserves only En
     runInNewContext(code, { location: { pathname, search, replace: value => { result = value; } }, URLSearchParams });
     return result;
   };
-  assert.equal(route('/yuan-guang-pcb/missing/deep/', '?lang=en&next=https://evil.example'), '/yuan-guang-pcb/en/404.html');
-  assert.equal(route('/yuan-guang-pcb/en/missing/deep/', '?data=secret'), '/yuan-guang-pcb/en/404.html');
-  assert.equal(route('/yuan-guang-pcb/enough/missing/', ''), '/yuan-guang-pcb/404.html');
-  assert.equal(route('/yuan-guang-pcb/missing/', '?lang=zh&data=secret'), '/yuan-guang-pcb/404.html');
+  assert.equal(route('/fixture-vite/missing/deep/', '?lang=en&next=https://evil.example'), '/fixture-vite/en/404.html');
+  assert.equal(route('/fixture-vite/en/missing/deep/', '?data=secret'), '/fixture-vite/en/404.html');
+  assert.equal(route('/fixture-vite/enough/missing/', ''), '/fixture-vite/404.html');
+  assert.equal(route('/fixture-vite/missing/', '?lang=zh&data=secret'), '/fixture-vite/404.html');
   assert.equal(route('/existing/missing/', ''), undefined);
-  assert.equal(route('//evil.example/yuan-guang-pcb/', '?lang=en'), undefined);
-  assert.equal(route('/yuan-guang-pcb-evil/missing/', '?lang=en'), undefined);
+  assert.equal(route('//evil.example/fixture-vite/', '?lang=en'), undefined);
+  assert.equal(route('/fixture-vite-evil/missing/', '?lang=en'), undefined);
 });
 
 

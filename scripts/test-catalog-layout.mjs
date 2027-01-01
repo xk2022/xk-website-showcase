@@ -1,12 +1,12 @@
+import { publicEntry } from './withdrawn-showcases.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { createPreviewServer } from './test-transport.mjs';
-const listings=new Set(['/','/products/','/clients/','/templates/','/labs/']);
 const destinations=['/products/','/clients/','/templates/','/labs/'];
 const catalog=JSON.parse(await readFile(new URL('../config/catalog.json',import.meta.url),'utf8'));
-const publicLinks=destinations.filter(path=>catalog.entries.some(x=>x.visibility==='public'&&'/'+x.collection+'/'===path));
+const publicLinks=destinations.filter(path=>catalog.entries.some(x=>publicEntry(x)&&'/'+x.collection+'/'===path));
 const preview=await createPreviewServer(resolve(process.argv[2]||'dist'));
 const output=resolve('.release/catalog-layout');
 await mkdir(output,{recursive:true});
@@ -38,7 +38,7 @@ try {
      assert(!layout.overflow,'horizontal overflow: '+where);
      assert.equal(layout.columns,width<=600?2:4,'nav columns: '+where);
      assert.equal(new URL(page.url()).pathname,path);
-     const expected=listings.has(path)?publicLinks:destinations;
+     const expected=publicLinks;
      assert.equal(layout.links.length,expected.length,where);
      assert.deepEqual(layout.links.map(link=>link.href),expected,where);
      assert(layout.links.every(x=>x.height>=44&&Math.abs(x.width-layout.links[0].width)<=1),'equal touch targets: '+where);
